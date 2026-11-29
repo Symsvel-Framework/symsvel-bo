@@ -41,7 +41,8 @@ const copy = {
 	}
 };
 export function boComponentCopy(language: string | null | undefined) {
-	const base = language?.trim().toLowerCase().replace(/_/g, '-').split('-')[0] === 'fr' ? copy.fr : copy.en;
+	const base =
+		language?.trim().toLowerCase().replace(/_/g, '-').split('-')[0] === 'fr' ? copy.fr : copy.en;
 	const entries = Object.entries(base).map(([key, value]) => {
 		if (typeof value !== 'string') return [key, value];
 		return [key, generatedTranslation(language, `bo.system.${key}`) ?? value];

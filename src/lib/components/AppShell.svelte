@@ -34,7 +34,11 @@
 	let themePreference = $state<BoThemePreference>('system');
 	const brandName = getProjectBrand();
 	const detectedModules = declaredBoNavigation().length;
-	const language = $derived(($uiLanguage ?? 'en').trim().toLowerCase().replace(/_/g, '-').split('-')[0] === 'fr' ? 'fr' : 'en');
+	const language = $derived(
+		($uiLanguage ?? 'en').trim().toLowerCase().replace(/_/g, '-').split('-')[0] === 'fr'
+			? 'fr'
+			: 'en'
+	);
 	const copy = {
 		fr: {
 			dashboard: 'Tableau de bord',
