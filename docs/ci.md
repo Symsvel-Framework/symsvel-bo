@@ -62,3 +62,7 @@ Dependabot pull requests are read-only: formatting drift is checked, never pushe
 ### Qualified npm security update
 
 The blocking npm audit exposed vulnerable SvelteKit, static adapter and lint-tool dependencies. The lockfile was regenerated with `npm audit fix --package-lock-only --ignore-scripts` (no `--force`), then validated on an isolated qualification branch with `npm ci`, a blocking audit, formatting, Chromium, QA and the static build check. Direct dependency constraints remain unchanged. The transitive minimatch upgrade from 10 to 11 follows the updated ESLint and TypeScript ESLint requirements. Only the qualified lockfile is integrated; the temporary qualification workflow is not included on dev.
+
+## English fallback
+
+The BO resolver uses the requested normalized base ISO code, then English. Generated overrides, legacy translations and module-owned dictionaries retain their existing priority within each language. The host initializes its unselected UI language from the browser after hydration; an explicit choice is never replaced. The standalone login retains both French and English copy without moving ownership of Auth translation keys. The API locale defaults to English when no valid browser language is available. Existing French browser tests explicitly select fr-FR; dedicated browser and unit tests verify English fallback. Project overrides and the translation editing language are not rewritten.

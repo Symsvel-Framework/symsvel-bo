@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { setUiLanguage, uiLanguage } from '../lib/api/locales';
 	import { provideProjectBrand } from '../lib/branding';
 	import favicon from '#lib/assets/favicon.svg';
 	import { installBoTheme } from '../lib/theme/bo-theme';
@@ -14,6 +15,9 @@
 	// Auth, activation, recovery and pending 2FA must render without a BO session.
 	const publicRoute = $derived(isPublicBoRoute(page.url.pathname));
 	onMount(installBoTheme);
+	onMount(() => {
+		if ($uiLanguage === null) setUiLanguage(navigator.language);
+	});
 </script>
 
 <svelte:head>

@@ -30,13 +30,13 @@ export function generatedTranslation(
 	key: string
 ): string | null {
 	const scope = 'bo';
-	const iso = language?.trim().toLowerCase().replace(/_/g, '-').split('-')[0] ?? 'fr';
+	const iso = language?.trim().toLowerCase().replace(/_/g, '-').split('-')[0] || 'en';
 	const scoped = key.startsWith(scope + '.');
 	const publicKey = scoped ? key.slice(scope.length + 1) : key;
 	const index = publicKey.indexOf('.');
 	const moduleName = index > 0 ? publicKey.slice(0, index) : '';
 	const relative = index > 0 ? publicKey.slice(index + 1) : '';
-	for (const candidate of [...new Set([iso, 'fr'])]) {
+	for (const candidate of [...new Set([iso, 'en'])]) {
 		const override = lookupGeneratedDictionary(
 			published['../translations/generated/' + candidate + '.ts'],
 			publicKey

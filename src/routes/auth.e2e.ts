@@ -148,3 +148,14 @@ test('login requests include interface and translation languages', async ({ page
 	await page.getByRole('button', { name: 'Se connecter' }).click();
 	await expect(page.getByRole('alert')).toHaveText('Identifiants incorrects.');
 });
+
+for (const locale of ['en-GB', 'es-ES']) {
+	test.describe(locale, () => {
+		test.use({ locale });
+		test('standalone BO login uses English fallback', async ({ page }) => {
+			await page.goto('/login');
+			await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+			await expect(page.getByLabel('Email address')).toBeVisible();
+		});
+	});
+}

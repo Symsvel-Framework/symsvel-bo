@@ -40,7 +40,7 @@
 			unmet: 'Not met'
 		}
 	};
-	const copy = $derived($uiLanguage?.toLowerCase().startsWith('en') ? defaults.en : defaults.fr);
+	const copy = $derived($uiLanguage?.trim().toLowerCase().replace(/_/g, '-').split('-')[0] === 'fr' ? defaults.fr : defaults.en);
 	function tr(key: keyof typeof defaults.fr): string {
 		return generatedTranslation($uiLanguage, 'bo.system.password.' + key) ?? copy[key];
 	}
