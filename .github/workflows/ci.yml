@@ -2,9 +2,15 @@ name: CI
 
 on:
   push:
-    branches: [dev, main, 'feat/**']
+    branches: [dev, main]
   pull_request:
     branches: [dev, main]
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -25,10 +31,11 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - run: npm audit --audit-level=low
       - name: Format with repository Prettier
         run: npm run format
       - name: Commit formatting on same-repository working branches
-        if: github.ref_name != 'main' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+        if: github.actor != 'dependabot[bot]' && github.ref_name != 'main' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
         run: |
           if ! git diff --quiet; then
             git config user.name 'github-actions[bot]'
@@ -45,7 +52,7 @@ jobs:
             git push origin "HEAD:$branch"
           fi
       - name: Verify no formatting drift on protected main or forks
-        if: github.ref_name == 'main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)
+        if: github.actor == 'dependabot[bot]' || github.ref_name == 'main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)
         run: git diff --exit-code
 
       - run: npx playwright install --with-deps chromium

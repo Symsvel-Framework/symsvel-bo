@@ -1,6 +1,6 @@
 # Intégration continue
 
-Depuis le 22/11/2026, la CI des dépôts publics SymSvel s'exécute sur **GitHub-hosted Ubuntu 24.04**, sans runner local. `.github/workflows/ci.yml` utilise Node.js 24, npm et Chromium/Playwright avec ses dépendances système ; déclencheurs : push sur `dev`, `main`, `feat/**` et PR vers `dev` ou `main`. `ci.yml.stub` est une archive inactive.
+Depuis le 22/11/2026, la CI des dépôts publics SymSvel s'exécute sur **GitHub-hosted Ubuntu 24.04**, sans runner local. `.github/workflows/ci.yml` utilise Node.js 24, npm et Chromium/Playwright avec ses dépendances système ; déclencheurs : push sur `dev` et `main`, PR vers `dev` ou `main` et déclenchement manuel. `ci.yml.stub` est une archive inactive.
 
 Les runners auto-hébergés du mainteneur restent réservés aux dépôts privés `symsvel-packages` et `symsvel-recipes`. Les validations CI ne remplacent pas les crash-tests locaux.
 
@@ -34,7 +34,7 @@ Le dashboard affiche désormais le nombre de modules déclarés dans le build Sv
 
 Les chemins du dashboard sont compilés via `import.meta.glob` au build, et non chargés à l'exécution. Une simple installation Composer sans nouveau build BO peut donc laisser un ancien JavaScript dans le navigateur. Le nouveau transport de session est détaillé dans `docs/api-client.md`; même un reload du dashboard doit pouvoir retrouver son access token grâce au refresh cookie HttpOnly une fois la mise à jour Auth et Back déployée.
 
-## CI des branches de chantier (19/11/2026)
+## CI des branches de chantier (historique, 19/11/2026)
 
 Les pushes sur `feat/**` déclenchent désormais la CI locale du BO avant toute intégration sur `dev`. Cela permet de vérifier le design system sur `feat/bo-theme-design-system` sans ouvrir une seconde PR dans le dépôt. La CI reste sur runners auto-hébergés ; la CD conserve son déclenchement séparé. Éviter les pushes de correction redondants tant qu'un run est en cours.
 
@@ -50,3 +50,11 @@ pas `PUBLIC_*` via `import.meta.env` par défaut ; le projet utilise
 le préfixe public du contrat SymSvel. Les URL sont des données publiques,
 jamais des secrets. Les CD de projets doivent passer `PUBLIC_API_URL`
 pendant le build, et non au runtime du serveur statique.
+
+## CI and dependency maintenance (2026-11-29)
+
+Pushes to `dev` and `main`, pull requests targeting either branch (opened, synchronize, reopened), and manual dispatch run the existing QA. Feature-branch pushes no longer duplicate PR checks; superseded executions of the same ref are cancelled. A dev-to-main promotion may intentionally validate both the dev commit and the PR merge ref. Release and deployment workflows are unchanged.
+
+The installed npm lockfile is audited with `npm audit --audit-level=low` before the existing build, type checks, lint and browser tests. No vulnerability is ignored. Weekly Dependabot maintenance groups npm and GitHub Actions updates targeting dev. Major upgrades remain explicit compatibility reviews. No automatic merge. The config becomes active on the default branch; confirm acceptance and the first run after promotion. Security updates use the default branch and are not constrained by the version-update PR limit. Coordinate bot PRs with the one-open-PR-per-repository rule. CI does not replace local CT.
+
+Dependabot pull requests are read-only: formatting drift is checked, never pushed back by CI. The existing same-repository formatting behavior remains unchanged for maintainers.
