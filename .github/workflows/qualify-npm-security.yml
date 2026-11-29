@@ -1,0 +1,56 @@
+name: Qualify npm security update
+on:
+  push:
+    branches: [chore/npm-security-qualification]
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Resolve security fixes within existing constraints
+        run: |
+          npm audit fix --package-lock-only --ignore-scripts
+          npm ci
+          npm audit --audit-level=low
+      - name: Qualify the complete interface
+        run: |
+          npm run format
+          npx playwright install --with-deps chromium
+          npm run qa
+          test -f build/index.html
+      - name: Preserve only qualified manifests
+        run: git diff -- package.json package-lock.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qualified-npm-manifests
+          path: |
+            package.json
+            package-lock.json
+          retention-days: 1
+  candidate:
+    needs: qualify
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: qualified-npm-manifests
+      - name: Publish the candidate to the isolated qualification branch only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add package.json package-lock.json
+          git diff --cached --quiet && exit 0
+          git commit -m 'fix(deps): resolve audited npm vulnerabilities'
+          git push origin HEAD:refs/heads/chore/npm-security-qualification
