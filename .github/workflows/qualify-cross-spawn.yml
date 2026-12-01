@@ -1,0 +1,63 @@
+name: Qualify targeted cross-spawn security update
+
+on:
+  push:
+    branches: [qualify/cross-spawn-20261201]
+
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - component: bo
+            revision: 39fbf07f3d1d4f9dd2af150f00d053e28ce9f88b
+          - component: app
+            revision: e7cbf8dc5d8d7905cecf28e8cefc68d92f6ed9fd
+          - component: front
+            revision: e6fc1b919ee67d75008bac67d5c9010a7c16d31f
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Symsvel-Framework/symsvel-${{ matrix.component }}
+          ref: ${{ matrix.revision }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Resolve only the vulnerable transitive dependency
+        run: |
+          npm update cross-spawn --package-lock-only --ignore-scripts --no-audit --no-fund
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import {execFileSync} from 'node:child_process';
+          import assert from 'node:assert/strict';
+          const before=JSON.parse(execFileSync('git',['show','HEAD:package-lock.json'],{encoding:'utf8'}));
+          const after=JSON.parse(fs.readFileSync('package-lock.json','utf8'));
+          const key='node_modules/cross-spawn';
+          assert.equal(before.packages[key].version,'7.0.6');
+          assert.match(after.packages[key].version,/^7\.(?:[1-9]|[1-9][0-9]+)\.[0-9]+$/);
+          assert.match(after.packages[key].integrity,/^sha512-/);
+          const changed=Object.keys({...before.packages,...after.packages}).filter(k=>JSON.stringify(before.packages[k])!==JSON.stringify(after.packages[k]));
+          console.log('Changed package entries:',JSON.stringify(changed));
+          assert.deepEqual(changed,[key]);
+          const entry=after.packages[key];
+          after.packages[key]=before.packages[key];
+          assert.deepEqual(after,before);
+          assert.equal(execFileSync('git',['diff','--name-only'],{encoding:'utf8'}).trim(),'package-lock.json');
+          console.log('SYMSVEL_CROSS_SPAWN_LOCK='+JSON.stringify(entry));
+          JS
+      - run: npm ci
+      - run: npm audit --audit-level=low
+      - run: npm run format
+      - run: npx playwright install --with-deps chromium
+      - run: npm run qa
+      - name: Verify static build and inactive template
+        run: |
+          test -s build/index.html
+          test -f .github/workflows/deploy.yml.stub
+          test ! -f .github/workflows/deploy.yml
