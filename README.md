@@ -109,7 +109,7 @@ Ce dépôt est distribué sous [licence MIT](LICENSE). Le code peut être utilis
 
 ## Déploiement statique
 
-Adapter le domaine API et le répertoire distant dans `.github/workflows/deploy.yml.exemple`, configurer les secrets GitHub `SSH_HOST`, `SSH_USER`, `SSH_PORT`, `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS`, puis renommer le fichier en `deploy.yml`. Le répertoire distant doit être dédié aux fichiers statiques (rsync supprime les fichiers obsolètes). Le workflow est déclenché par le Setup ou manuellement, jamais automatiquement au push.
+Adapter le domaine API et le répertoire distant dans `.github/workflows/deploy.yml.stub`, configurer les secrets GitHub `SSH_HOST`, `SSH_USER`, `SSH_PORT`, `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS`, puis renommer le fichier en `deploy.yml`. Le modèle `.stub` est livré dès l’installation du composant et reste inactif tant qu’il n’est pas renommé. Le répertoire distant doit être dédié aux fichiers statiques (rsync supprime les fichiers obsolètes). Le workflow est déclenché par le Setup ou manuellement, jamais automatiquement au push.
 
 ## Participer et soutenir le projet
 
