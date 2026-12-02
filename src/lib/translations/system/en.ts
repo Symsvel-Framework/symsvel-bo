@@ -59,5 +59,10 @@ export default {
     "description": "The back office is temporarily unavailable. Thank you for your patience.",
     "checking": "Checking availability automatically…",
     "functionalNotice": "Functional maintenance is active. Authorized administrators can disable it in Settings."
+  },
+  "apiBinary": {
+    "invalidOptions": "Invalid binary request.",
+    "tooLarge": "The response exceeds the maximum permitted size.",
+    "invalidResponse": "Invalid binary response."
   }
 } as const;

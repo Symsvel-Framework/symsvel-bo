@@ -8,6 +8,7 @@ vi.mock('./client', async (importOriginal) => {
 import { api, ApiError } from './client';
 import {
 	boApi,
+	boApiBlob,
 	completeBoSecondFactor,
 	currentBo,
 	loginBo,
@@ -194,6 +195,34 @@ describe('BO browser cookie and access session', () => {
 			credentials: 'omit',
 			accessToken: tokens.access_token
 		});
+	});
+
+	it('uses the existing authenticated session for binary GET requests', async () => {
+		mockedApi.mockResolvedValueOnce(tokens).mockResolvedValueOnce(identity);
+		await loginBo('admin@example.test', 'password');
+		const blob = new Blob(['data'], { type: 'application/pdf' });
+		mockedApi.mockResolvedValueOnce(blob);
+		const binary = { maxBytes: 1024, mimeType: 'application/pdf' };
+		expect(await boApiBlob('/apibo/example/document', binary)).toBe(blob);
+		expect(mockedApi).toHaveBeenLastCalledWith('/apibo/example/document', expect.objectContaining({
+			method: 'GET', binary, credentials: 'omit', accessToken: tokens.access_token
+		}));
+		await expect(boApiBlob('/api/example/document', binary)).rejects.toMatchObject({ code: 'binary_invalidOptions' });
+		await expect(boApiBlob('/apibo/../api/example/document', binary)).rejects.toMatchObject({ code: 'binary_invalidOptions' });
+	});
+
+	it('discards a binary response completed after logout', async () => {
+		mockedApi.mockResolvedValueOnce(tokens).mockResolvedValueOnce(identity);
+		await loginBo('admin@example.test', 'password');
+		const deferred = Promise.withResolvers<Blob>();
+		mockedApi.mockResolvedValueOnce(deferred.promise);
+		const download = boApiBlob('/apibo/example/document', { maxBytes: 1024, mimeType: 'application/pdf' });
+		const rejected = expect(download).rejects.toMatchObject({ status: 401, code: 'unauthorized' });
+		await Promise.resolve();
+		mockedApi.mockResolvedValueOnce(undefined);
+		await logoutBo();
+		deferred.resolve(new Blob(['data'], { type: 'application/pdf' }));
+		await rejected;
 	});
 
 	it('does not allow modules to attach cookies or inject credentials', async () => {
