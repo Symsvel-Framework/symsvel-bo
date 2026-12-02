@@ -167,7 +167,6 @@ FR : le client central observe les en-têtes et le JSON de maintenance, y compri
 
 EN: the central client observes maintenance headers and JSON, including 204 and Auth. The layout probes GET /api/health at startup without credentials or caching (4 s timeout), every 5 s during maintenance, and on focus. Network failures or unrelated 503s do not change confirmed state. Only a fresh health probe can release technical maintenance; late ordinary responses cannot clear it. Functional mode preserves BO/Auth with server-side Settings restrictions. Browser tests use mocked responses; real CT remains required.
 
-
 FR : un booléen de maintenance explicitement vrai sans mode reconnu donne l'état `active`, distinct d'une disponibilité inconnue. Les trois interfaces affichent alors la page autonome ; seule une maintenance explicitement fonctionnelle permet l'exception de gestion BO. Une réponse API ordinaire ne réduit pas un blocage confirmé ; une sonde fraîche est nécessaire. Tests unitaires de régression ajoutés ; CT conjoint encore requis.
 
 EN: an explicit true maintenance flag without a recognized mode yields `active`, distinct from unknown availability. All three interfaces show the standalone page; only explicit functional maintenance allows the BO management exception. An ordinary API response cannot reduce a confirmed restriction; a fresh probe is required. Regression unit tests added; joint CT remains required.
