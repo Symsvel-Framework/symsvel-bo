@@ -16,7 +16,8 @@ export function readMaintenance(response: Response, payload?: unknown): Maintena
 	const data = payload as { maintenance?: unknown; maintenance_mode?: unknown };
 	if (data.maintenance === false) return 'open';
 	if (data.maintenance === true) {
-		if (data.maintenance_mode === 'technical' || data.maintenance_mode === 'functional') return data.maintenance_mode;
+		if (data.maintenance_mode === 'technical' || data.maintenance_mode === 'functional')
+			return data.maintenance_mode;
 	}
 	return 'unknown';
 }
@@ -43,7 +44,9 @@ export async function probeMaintenance(base: string, signal?: AbortSignal): Prom
 		const response = await fetch(base + '/api/health', {
 			credentials: 'omit',
 			cache: 'no-store',
-			signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(4000)]) : AbortSignal.timeout(4000),
+			signal: signal
+				? AbortSignal.any([signal, AbortSignal.timeout(4000)])
+				: AbortSignal.timeout(4000),
 			headers: { Accept: 'application/json' }
 		});
 		const payload: unknown = await response.json().catch(() => undefined);

@@ -21,8 +21,12 @@
 	// Auth, activation, recovery and pending 2FA must render without a BO session.
 	const publicRoute = $derived(isPublicBoRoute(page.url.pathname));
 	let ready = $state(false);
-	const maintenanceRoute = $derived(page.url.pathname === '/maintenance' || page.url.pathname === '/maintenance/');
-	const functionalNotice = $derived(generatedTranslation($uiLanguage, 'bo.system.maintenance.functionalNotice') ?? '');
+	const maintenanceRoute = $derived(
+		page.url.pathname === '/maintenance' || page.url.pathname === '/maintenance/'
+	);
+	const functionalNotice = $derived(
+		generatedTranslation($uiLanguage, 'bo.system.maintenance.functionalNotice') ?? ''
+	);
 	const waiting = $derived(generatedTranslation($uiLanguage, 'bo.system.wait') ?? '');
 
 	onMount(() => {
@@ -40,7 +44,12 @@
 		};
 		void check();
 		const interval = window.setInterval(() => {
-			if (maintenanceRoute || $maintenanceState === 'technical' || $maintenanceState === 'functional') void check();
+			if (
+				maintenanceRoute ||
+				$maintenanceState === 'technical' ||
+				$maintenanceState === 'functional'
+			)
+				void check();
 		}, 5000);
 		window.addEventListener('focus', check);
 		return () => {
@@ -54,7 +63,10 @@
 		if (!ready) return;
 		if ($maintenanceState === 'technical' && !maintenanceRoute) {
 			void goto(resolve('/maintenance'), { replaceState: true });
-		} else if (maintenanceRoute && ($maintenanceState === 'open' || $maintenanceState === 'functional')) {
+		} else if (
+			maintenanceRoute &&
+			($maintenanceState === 'open' || $maintenanceState === 'functional')
+		) {
 			// A fresh session check determines whether login is necessary.
 			void goto(resolve('/dashboard'), { replaceState: true });
 		}

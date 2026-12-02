@@ -5,8 +5,12 @@
 	import favicon from '#lib/assets/favicon.svg';
 
 	const title = $derived(generatedTranslation($uiLanguage, 'bo.system.maintenance.title') ?? '');
-	const description = $derived(generatedTranslation($uiLanguage, 'bo.system.maintenance.description') ?? '');
-	const checking = $derived(generatedTranslation($uiLanguage, 'bo.system.maintenance.checking') ?? '');
+	const description = $derived(
+		generatedTranslation($uiLanguage, 'bo.system.maintenance.description') ?? ''
+	);
+	const checking = $derived(
+		generatedTranslation($uiLanguage, 'bo.system.maintenance.checking') ?? ''
+	);
 </script>
 
 <svelte:head>
@@ -40,8 +44,18 @@
 		border: 1px solid var(--bo-border, #e2e7ee);
 		border-radius: 16px;
 	}
-	h1 { font-size: clamp(1.6rem, 5vw, 2.4rem); }
-	p { line-height: 1.6; }
-	img { display: block; margin: 0 auto 12px; }
-	[role='status'] { color: var(--bo-muted, #667085); font-size: .9rem; }
+	h1 {
+		font-size: clamp(1.6rem, 5vw, 2.4rem);
+	}
+	p {
+		line-height: 1.6;
+	}
+	img {
+		display: block;
+		margin: 0 auto 12px;
+	}
+	[role='status'] {
+		color: var(--bo-muted, #667085);
+		font-size: 0.9rem;
+	}
 </style>

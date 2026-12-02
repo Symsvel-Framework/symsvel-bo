@@ -8,7 +8,6 @@ describe('Public BO profile confirmation', () => {
 	});
 });
 
-
 test('maintenance is public without mounting the authenticated shell', () => {
 	expect(isPublicBoRoute('/maintenance')).toBe(true);
 });

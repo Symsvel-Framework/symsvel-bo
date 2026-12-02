@@ -1,15 +1,21 @@
 import { get } from 'svelte/store';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { maintenanceState, observeMaintenance, probeMaintenance, readMaintenance } from './maintenance';
+import {
+	maintenanceState,
+	observeMaintenance,
+	probeMaintenance,
+	readMaintenance
+} from './maintenance';
 import { generatedTranslation } from '../i18n/generated-translations';
 
-const response = (mode: 'technical' | 'functional' | 'open') => new Response(null, {
-	status: mode === 'technical' ? 503 : 200,
-	headers: {
-		'X-SymSvel-Maintenance': mode === 'open' ? 'false' : 'true',
-		...(mode === 'open' ? {} : { 'X-SymSvel-Maintenance-Mode': mode })
-	}
-});
+const response = (mode: 'technical' | 'functional' | 'open') =>
+	new Response(null, {
+		status: mode === 'technical' ? 503 : 200,
+		headers: {
+			'X-SymSvel-Maintenance': mode === 'open' ? 'false' : 'true',
+			...(mode === 'open' ? {} : { 'X-SymSvel-Maintenance-Mode': mode })
+		}
+	});
 
 describe('maintenance state', () => {
 	beforeEach(() => maintenanceState.set('unknown'));
@@ -19,7 +25,12 @@ describe('maintenance state', () => {
 		expect(readMaintenance(new Response(null, { status: 503 }))).toBe('unknown');
 		expect(readMaintenance(response('technical'))).toBe('technical');
 		expect(readMaintenance(response('functional'))).toBe('functional');
-		expect(readMaintenance(new Response(null, { status: 503 }), { maintenance: true, maintenance_mode: 'technical' })).toBe('technical');
+		expect(
+			readMaintenance(new Response(null, { status: 503 }), {
+				maintenance: true,
+				maintenance_mode: 'technical'
+			})
+		).toBe('technical');
 		expect(readMaintenance(response('open'))).toBe('open');
 	});
 
@@ -31,7 +42,10 @@ describe('maintenance state', () => {
 		vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response('functional')));
 		await probeMaintenance('https://api.example.test');
 		expect(get(maintenanceState)).toBe('functional');
-		expect(fetch).toHaveBeenCalledWith('https://api.example.test/api/health', expect.objectContaining({ credentials: 'omit', cache: 'no-store' }));
+		expect(fetch).toHaveBeenCalledWith(
+			'https://api.example.test/api/health',
+			expect.objectContaining({ credentials: 'omit', cache: 'no-store' })
+		);
 	});
 
 	it('does not release on an unrelated 503 or an old probe', async () => {
@@ -40,7 +54,14 @@ describe('maintenance state', () => {
 		await probeMaintenance('https://api.example.test');
 		expect(get(maintenanceState)).toBe('technical');
 		let finish!: (value: Response) => void;
-		vi.stubGlobal('fetch', vi.fn().mockReturnValue(new Promise<Response>(resolve => { finish = resolve; })));
+		vi.stubGlobal(
+			'fetch',
+			vi.fn().mockReturnValue(
+				new Promise<Response>((resolve) => {
+					finish = resolve;
+				})
+			)
+		);
 		const probe = probeMaintenance('https://api.example.test');
 		observeMaintenance(response('technical'));
 		finish(response('open'));
