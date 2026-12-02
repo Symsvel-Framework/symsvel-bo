@@ -221,6 +221,25 @@ describe('BO browser cookie and access session', () => {
 		});
 	});
 
+	it('rejects control characters, spaces and ambiguous binary paths before authentication', async () => {
+		const binary = { maxBytes: 1024, mimeType: 'application/pdf' };
+		const invalid = [
+			...Array.from({ length: 33 }, (_, code) => '/apibo/example/' + String.fromCharCode(code)),
+			'/apibo/example/' + String.fromCharCode(127),
+			'/apibo/example\\file',
+			'/apibo/example#fragment',
+			'/apibo/%2e%2e/example',
+			'/apibo/example%2ffile',
+			'/apibo/example%5cfile'
+		];
+		for (const path of invalid) {
+			await expect(boApiBlob(path, binary)).rejects.toMatchObject({
+				code: 'binary_invalidOptions'
+			});
+		}
+		expect(mockedApi).not.toHaveBeenCalled();
+	});
+
 	it('discards a binary response completed after logout', async () => {
 		mockedApi.mockResolvedValueOnce(tokens).mockResolvedValueOnce(identity);
 		await loginBo('admin@example.test', 'password');

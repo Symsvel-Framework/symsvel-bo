@@ -344,7 +344,12 @@ export function boApiBlob(
 	const pathname = path.split('?', 1)[0];
 	if (
 		!pathname.startsWith('/apibo/') ||
-		/[\u0000-\u0020\u007f\\#]/.test(path) ||
+		Array.from(path).some((character) => {
+			const code = character.charCodeAt(0);
+			return code <= 32 || code === 127;
+		}) ||
+		path.includes('\\') ||
+		path.includes('#') ||
 		/%(?:2f|5c|2e)/i.test(pathname) ||
 		/(?:^|\/)\.{1,2}(?:\/|$)/.test(pathname)
 	) {

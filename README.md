@@ -126,3 +126,7 @@ EN: `boApiBlob(path, { maxBytes, mimeType }, { signal, uiLang, translationLang }
 FR : le MIME attendu doit être un type/sous-type concret en minuscules, sans joker ni paramètres. Les suffixes structurés (`+json`, etc.) sont admis. Un test dédié protège cette validation avant tout appel réseau.
 
 EN: the expected MIME must be a concrete lowercase type/subtype without wildcards or parameters. Structured suffixes (`+json`, etc.) are supported. A dedicated test protects this validation before any network request.
+
+FR : les chemins binaires refusent explicitement les caractères ASCII 0 à 32 et 127, les antislashs, les fragments et les séparateurs ou segments de remontée ambigus. Le contrôle des caractères utilise leurs codes numériques, sans exception à la règle ESLint no-control-regex. Les tests vérifient le rejet avant authentification ou requête.
+
+EN: binary paths explicitly reject ASCII characters 0 through 32 and 127, backslashes, fragments and ambiguous separators or traversal segments. Character validation uses numeric codes without disabling ESLint no-control-regex. Tests verify rejection before authentication or requests.
