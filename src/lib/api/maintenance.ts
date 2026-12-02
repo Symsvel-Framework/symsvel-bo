@@ -1,16 +1,16 @@
 import { writable, get } from 'svelte/store';
 
-export type MaintenanceState = 'unknown' | 'open' | 'functional' | 'technical';
+export type MaintenanceState = 'unknown' | 'open' | 'active' | 'functional' | 'technical';
 export const maintenanceState = writable<MaintenanceState>('unknown');
 
-/** Unrelated 503s, network errors and old Back responses are not maintenance. */
+/** An explicit true is authoritative even when the maintenance mode is absent. */
 export function readMaintenance(response: Response, payload?: unknown): MaintenanceState {
 	const active = response.headers.get('X-SymSvel-Maintenance');
 	const mode = response.headers.get('X-SymSvel-Maintenance-Mode');
 	if (active === 'false') return 'open';
 	if (active === 'true') {
 		if (mode === 'technical' || mode === 'functional') return mode;
-		return 'unknown';
+		return 'active';
 	}
 	if (!payload || typeof payload !== 'object') return 'unknown';
 	const data = payload as { maintenance?: unknown; maintenance_mode?: unknown };
@@ -18,20 +18,33 @@ export function readMaintenance(response: Response, payload?: unknown): Maintena
 	if (data.maintenance === true) {
 		if (data.maintenance_mode === 'technical' || data.maintenance_mode === 'functional')
 			return data.maintenance_mode;
+		return 'active';
 	}
 	return 'unknown';
+}
+
+/** Only an explicitly functional mode allows the BO management exception. */
+export function requiresMaintenanceScreen(
+	state: MaintenanceState,
+	allowFunctional = false
+): boolean {
+	return (
+		state === 'technical' || state === 'active' || (!allowFunctional && state === 'functional')
+	);
 }
 
 let revision = 0;
 
 /** Active reports from any API are observed; only an explicit fresh health
- * probe can release a technical lock in the UI. Never clear on network errors. */
+ * probe can reduce a confirmed maintenance restriction. */
 export function observeMaintenance(response: Response, payload?: unknown): void {
 	const state = readMaintenance(response, payload);
 	if (state === 'unknown') return;
 	const current = get(maintenanceState);
-	if (state === 'technical' || (state === 'functional' && current !== 'technical')) {
+	if (requiresMaintenanceScreen(state)) {
 		revision++;
+		if (current === 'technical' && state !== 'technical') return;
+		if (current === 'active' && state === 'functional') return;
 		maintenanceState.set(state);
 	} else if (state === 'open' && current === 'unknown') {
 		maintenanceState.set(state);
@@ -55,7 +68,8 @@ export async function probeMaintenance(base: string, signal?: AbortSignal): Prom
 		// A maintenance response observed after this probe started wins.
 		if (started !== revision && state !== 'technical') return;
 		if (state === 'open' && !response.ok) return;
-		if (state === 'technical' || state === 'functional') revision++;
+		if (requiresMaintenanceScreen(state)) revision++;
+		if (state === 'active' && get(maintenanceState) === 'technical') return;
 		maintenanceState.set(state);
 	} catch {
 		// Unknown availability does not clear a confirmed maintenance state.

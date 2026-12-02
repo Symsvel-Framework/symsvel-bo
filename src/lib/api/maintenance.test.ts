@@ -4,7 +4,8 @@ import {
 	maintenanceState,
 	observeMaintenance,
 	probeMaintenance,
-	readMaintenance
+	readMaintenance,
+	requiresMaintenanceScreen
 } from './maintenance';
 import { generatedTranslation } from '../i18n/generated-translations';
 
@@ -32,6 +33,24 @@ describe('maintenance state', () => {
 			})
 		).toBe('technical');
 		expect(readMaintenance(response('open'))).toBe('open');
+	});
+
+	it('blocks confirmed maintenance without a known mode, including in BO', async () => {
+		const header = new Response(null, {
+			headers: { 'X-SymSvel-Maintenance': 'true' }
+		});
+		expect(readMaintenance(header)).toBe('active');
+		expect(readMaintenance(new Response(null), { maintenance: true })).toBe('active');
+		expect(requiresMaintenanceScreen('active', true)).toBe(true);
+		expect(requiresMaintenanceScreen('functional', true)).toBe(false);
+		expect(requiresMaintenanceScreen('functional')).toBe(true);
+		observeMaintenance(header);
+		observeMaintenance(response('functional'));
+		observeMaintenance(response('open'));
+		expect(get(maintenanceState)).toBe('active');
+		vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response('functional')));
+		await probeMaintenance('https://api.example.test');
+		expect(get(maintenanceState)).toBe('functional');
 	});
 
 	it('keeps technical state despite ordinary functional or open responses', async () => {

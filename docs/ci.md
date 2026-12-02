@@ -90,3 +90,8 @@ EN: the template ignores framework-only workflows. After renaming `.github/workf
 FR : GHSA-37g9-w4hg-h9qr (CVE-2026-140009) : dépendance transitive de développement de Vitest Browser, ws 8.22.0 remplacé par 8.23.0 dans le lockfile, sans modification de package.json. Le contrôle npm audit --audit-level=low et la QA complète restent obligatoires ; npm ci doit vérifier l'intégrité de l'archive. Aucun contournement de l'audit.
 
 EN: GHSA-37g9-w4hg-h9qr (CVE-2026-140009): Vitest Browser transitive development dependency ws 8.22.0 updated to 8.23.0 in the lockfile, without changing package.json. npm audit --audit-level=low and full QA remain mandatory; npm ci must verify archive integrity. No audit bypass.
+
+
+FR : un booléen de maintenance explicitement vrai sans mode reconnu donne l'état `active`, distinct d'une disponibilité inconnue. Les trois interfaces affichent alors la page autonome ; seule une maintenance explicitement fonctionnelle permet l'exception de gestion BO. Une réponse API ordinaire ne réduit pas un blocage confirmé ; une sonde fraîche est nécessaire. Tests unitaires de régression ajoutés ; CT conjoint encore requis.
+
+EN: an explicit true maintenance flag without a recognized mode yields `active`, distinct from unknown availability. All three interfaces show the standalone page; only explicit functional maintenance allows the BO management exception. An ordinary API response cannot reduce a confirmed restriction; a fresh probe is required. Regression unit tests added; joint CT remains required.

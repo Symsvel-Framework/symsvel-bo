@@ -3,7 +3,11 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { apiBaseUrl } from '../lib/api/client';
-	import { maintenanceState, probeMaintenance } from '../lib/api/maintenance';
+	import {
+		maintenanceState,
+		probeMaintenance,
+		requiresMaintenanceScreen
+	} from '../lib/api/maintenance';
 	import { generatedTranslation } from '../lib/i18n/generated-translations';
 	import MaintenanceScreen from '#lib/maintenance/MaintenanceScreen.svelte';
 	import { setUiLanguage, uiLanguage } from '../lib/api/locales';
@@ -24,6 +28,7 @@
 	const maintenanceRoute = $derived(
 		page.url.pathname === '/maintenance' || page.url.pathname === '/maintenance/'
 	);
+	const blocked = $derived(requiresMaintenanceScreen($maintenanceState, true));
 	const functionalNotice = $derived(
 		generatedTranslation($uiLanguage, 'bo.system.maintenance.functionalNotice') ?? ''
 	);
@@ -44,12 +49,7 @@
 		};
 		void check();
 		const interval = window.setInterval(() => {
-			if (
-				maintenanceRoute ||
-				$maintenanceState === 'technical' ||
-				$maintenanceState === 'functional'
-			)
-				void check();
+			if (maintenanceRoute || blocked || $maintenanceState === 'functional') void check();
 		}, 5000);
 		window.addEventListener('focus', check);
 		return () => {
@@ -61,7 +61,7 @@
 
 	$effect(() => {
 		if (!ready) return;
-		if ($maintenanceState === 'technical' && !maintenanceRoute) {
+		if (blocked && !maintenanceRoute) {
 			void goto(resolve('/maintenance'), { replaceState: true });
 		} else if (
 			maintenanceRoute &&
@@ -85,7 +85,7 @@
 
 {#if maintenanceRoute}
 	{@render children()}
-{:else if $maintenanceState === 'technical'}
+{:else if blocked}
 	<MaintenanceScreen />
 {:else if !ready}
 	<main class="auth-shell"><p role="status">{waiting}</p></main>
