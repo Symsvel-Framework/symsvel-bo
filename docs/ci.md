@@ -84,3 +84,9 @@ EN: the blocking audit detected critical advisory GHSA-ghv9-86vm-4v8m in cross-s
 FR : le squelette exclut les workflows internes au framework. Après avoir renommé `.github/workflows/deploy.yml.stub` en `deploy.yml` et configuré la destination, ajouter et commiter le fichier actif normalement, sans `git add -f`. Vérifier sa présence avec `git ls-files .github/workflows/deploy.yml` après ajout ; le Setup ne peut déclencher qu'un workflow publié sur la branche par défaut du dépôt projet. La CI teste les règles d'exclusion Git avec `git check-ignore --no-index`.
 
 EN: the template ignores framework-only workflows. After renaming `.github/workflows/deploy.yml.stub` to `deploy.yml` and configuring the destination, stage and commit the active file normally without `git add -f`. Verify it with `git ls-files .github/workflows/deploy.yml` after staging; Setup can only dispatch a workflow published on the project's default branch. CI checks the ignore rules with `git check-ignore --no-index`.
+
+## Correctif sécurité ws / ws security fix (2026-12-02)
+
+FR : GHSA-37g9-w4hg-h9qr (CVE-2026-140009) : dépendance transitive de développement de Vitest Browser, ws 8.22.0 remplacé par 8.23.0 dans le lockfile, sans modification de package.json. Le contrôle npm audit --audit-level=low et la QA complète restent obligatoires ; npm ci doit vérifier l'intégrité de l'archive. Aucun contournement de l'audit.
+
+EN: GHSA-37g9-w4hg-h9qr (CVE-2026-140009): Vitest Browser transitive development dependency ws 8.22.0 updated to 8.23.0 in the lockfile, without changing package.json. npm audit --audit-level=low and full QA remain mandatory; npm ci must verify archive integrity. No audit bypass.
