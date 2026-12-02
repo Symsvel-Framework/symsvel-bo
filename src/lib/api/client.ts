@@ -49,9 +49,7 @@ export async function api<T>(path: string, init: ApiRequestInit = {}): Promise<T
 	}
 	if (binary && (
 		!Number.isSafeInteger(binary.maxBytes) || binary.maxBytes < 1 ||
-		!/^[a-z0-9][a-z0-9!#	const headers = new Headers(requestInit.headers);
-	headers.set('Accept', 'application/json');^_.+-]*\/[a-z0-9][a-z0-9!#	const headers = new Headers(requestInit.headers);
-	headers.set('Accept', 'application/json');^_.+-]*$/.test(binary.mimeType) ||
+		!/^[a-z0-9][a-z0-9!#$&^_.+-]*\/[a-z0-9][a-z0-9!#$&^_.+-]*$/.test(binary.mimeType) ||
 		isPublic || !accessToken || requestInit.body ||
 		(requestInit.method && requestInit.method.toUpperCase() !== 'GET')
 	)) {

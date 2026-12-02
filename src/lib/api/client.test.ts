@@ -165,3 +165,27 @@ describe('Bounded authenticated binary responses', () => {
 		expect(fetch).not.toHaveBeenCalled();
 	});
 });
+
+describe('Binary MIME syntax', () => {
+	it('accepts structured MIME suffixes and rejects wildcards before fetching', async () => {
+		vi.stubEnv('PUBLIC_API_URL', 'https://backend.example.test');
+		vi.stubGlobal('fetch', vi.fn());
+		try {
+			const mimeType = 'application/vnd.example+json';
+			vi.mocked(fetch).mockResolvedValueOnce(new Response('data', {
+				headers: { 'Content-Type': mimeType }
+			}));
+			const result = await api<Blob>('/apibo/example/document', {
+				accessToken: 'example-token', binary: { maxBytes: 16, mimeType }
+			});
+			expect(result.type).toBe(mimeType);
+			await expect(api('/apibo/example/document', {
+				accessToken: 'example-token', binary: { maxBytes: 16, mimeType: 'application/*' }
+			})).rejects.toMatchObject({ code: 'binary_invalidOptions' });
+			expect(fetch).toHaveBeenCalledOnce();
+		} finally {
+			vi.unstubAllGlobals();
+			vi.unstubAllEnvs();
+		}
+	});
+});
