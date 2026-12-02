@@ -387,3 +387,9 @@ pendant le Setup ou le build Svelte. Si aucun corpus n'est publié,
 l'écran Admins affiche le message approprié. Tests Vitest et assemblage
 Svelte par CI puis CT XT des parcours `ROLE_DEV` et administrateur
 non-développeur sont obligatoires avant livraison.
+
+## Page de maintenance / Maintenance page (ADR 0013)
+
+FR : `/maintenance` est une route statique hors du shell authentifié. Le layout affiche immédiatement l'écran en mode technique et y navigue, puis revient au dashboard après confirmation de disponibilité (la session est revérifiée). Le mode fonctionnel conserve la connexion BO et affiche une indication pour accéder aux Paramètres avec les ACL existantes. Personnaliser `src/lib/maintenance/branding.ts`, `MaintenanceScreen.svelte`, le favicon et les clés `system.maintenance` des dictionnaires locaux FR/EN ; aucune donnée de marque distante n'est nécessaire pour l'écran. Les traductions utilisent le fallback EN natif. Aucun token n'est persisté pour la reprise.
+
+EN: `/maintenance` is a static route outside the authenticated shell. The layout immediately shows it in technical mode and navigates to it; after availability is confirmed it returns to the dashboard (session rechecked). Functional mode retains BO login and displays a Settings notice, under existing ACLs. Customize `src/lib/maintenance/branding.ts`, `MaintenanceScreen.svelte`, favicon and local FR/EN `system.maintenance` keys; the screen needs no remote branding. Native English fallback is used. No token is persisted for recovery.

@@ -1,4 +1,5 @@
 import { localizedApiPath, type ApiLocaleOptions } from './locales';
+import { observeMaintenance } from './maintenance';
 
 export class ApiError extends Error {
 	constructor(
@@ -62,8 +63,12 @@ export async function api<T>(path: string, init: ApiRequestInit = {}): Promise<T
 			headers
 		}
 	);
-	if (response.ok && response.status === 204) return undefined as T;
+	if (response.ok && response.status === 204) {
+		observeMaintenance(response);
+		return undefined as T;
+	}
 	const payload = await response.json().catch(() => ({}));
+	observeMaintenance(response, payload);
 	if (!response.ok) {
 		const error = payload?.error;
 		throw new ApiError(
