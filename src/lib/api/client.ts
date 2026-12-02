@@ -47,12 +47,16 @@ export async function api<T>(path: string, init: ApiRequestInit = {}): Promise<T
 	if (!path.startsWith('/') || path.startsWith('//') || /[\\\r\n]/.test(path)) {
 		throw new Error('API paths must be root-relative.');
 	}
-	if (binary && (
-		!Number.isSafeInteger(binary.maxBytes) || binary.maxBytes < 1 ||
-		!/^[a-z0-9][a-z0-9!#$&^_.+-]*\/[a-z0-9][a-z0-9!#$&^_.+-]*$/.test(binary.mimeType) ||
-		isPublic || !accessToken || requestInit.body ||
-		(requestInit.method && requestInit.method.toUpperCase() !== 'GET')
-	)) {
+	if (
+		binary &&
+		(!Number.isSafeInteger(binary.maxBytes) ||
+			binary.maxBytes < 1 ||
+			!/^[a-z0-9][a-z0-9!#$&^_.+-]*\/[a-z0-9][a-z0-9!#$&^_.+-]*$/.test(binary.mimeType) ||
+			isPublic ||
+			!accessToken ||
+			requestInit.body ||
+			(requestInit.method && requestInit.method.toUpperCase() !== 'GET'))
+	) {
 		throw binaryError('invalidOptions', 400, uiLang);
 	}
 	const headers = new Headers(requestInit.headers);
@@ -85,7 +89,11 @@ export async function api<T>(path: string, init: ApiRequestInit = {}): Promise<T
 		let payload: { error?: { message?: unknown; code?: unknown } } = {};
 		try {
 			const errorBody = await readBinaryResponse(
-				response, { maxBytes: 65536, mimeType: 'application/json' }, uiLang, requestInit.signal, true
+				response,
+				{ maxBytes: 65536, mimeType: 'application/json' },
+				uiLang,
+				requestInit.signal,
+				true
 			);
 			payload = JSON.parse(await errorBody.text()) ?? {};
 		} catch {

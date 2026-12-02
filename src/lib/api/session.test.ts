@@ -204,11 +204,21 @@ describe('BO browser cookie and access session', () => {
 		mockedApi.mockResolvedValueOnce(blob);
 		const binary = { maxBytes: 1024, mimeType: 'application/pdf' };
 		expect(await boApiBlob('/apibo/example/document', binary)).toBe(blob);
-		expect(mockedApi).toHaveBeenLastCalledWith('/apibo/example/document', expect.objectContaining({
-			method: 'GET', binary, credentials: 'omit', accessToken: tokens.access_token
-		}));
-		await expect(boApiBlob('/api/example/document', binary)).rejects.toMatchObject({ code: 'binary_invalidOptions' });
-		await expect(boApiBlob('/apibo/../api/example/document', binary)).rejects.toMatchObject({ code: 'binary_invalidOptions' });
+		expect(mockedApi).toHaveBeenLastCalledWith(
+			'/apibo/example/document',
+			expect.objectContaining({
+				method: 'GET',
+				binary,
+				credentials: 'omit',
+				accessToken: tokens.access_token
+			})
+		);
+		await expect(boApiBlob('/api/example/document', binary)).rejects.toMatchObject({
+			code: 'binary_invalidOptions'
+		});
+		await expect(boApiBlob('/apibo/../api/example/document', binary)).rejects.toMatchObject({
+			code: 'binary_invalidOptions'
+		});
 	});
 
 	it('discards a binary response completed after logout', async () => {
@@ -216,7 +226,10 @@ describe('BO browser cookie and access session', () => {
 		await loginBo('admin@example.test', 'password');
 		const deferred = Promise.withResolvers<Blob>();
 		mockedApi.mockResolvedValueOnce(deferred.promise);
-		const download = boApiBlob('/apibo/example/document', { maxBytes: 1024, mimeType: 'application/pdf' });
+		const download = boApiBlob('/apibo/example/document', {
+			maxBytes: 1024,
+			mimeType: 'application/pdf'
+		});
 		const rejected = expect(download).rejects.toMatchObject({ status: 401, code: 'unauthorized' });
 		await Promise.resolve();
 		mockedApi.mockResolvedValueOnce(undefined);

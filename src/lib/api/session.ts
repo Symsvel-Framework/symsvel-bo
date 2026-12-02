@@ -342,8 +342,12 @@ export function boApiBlob(
 	options: Pick<ApiRequestInit, 'signal' | 'uiLang' | 'translationLang' | 'skipLocales'> = {}
 ): Promise<Blob> {
 	const pathname = path.split('?', 1)[0];
-	if (!pathname.startsWith('/apibo/') || /[\u0000-\u0020\u007f\\#]/.test(path)
-		|| /%(?:2f|5c|2e)/i.test(pathname) || /(?:^|\/)\.{1,2}(?:\/|$)/.test(pathname)) {
+	if (
+		!pathname.startsWith('/apibo/') ||
+		/[\u0000-\u0020\u007f\\#]/.test(path) ||
+		/%(?:2f|5c|2e)/i.test(pathname) ||
+		/(?:^|\/)\.{1,2}(?:\/|$)/.test(pathname)
+	) {
 		return Promise.reject(binaryError('invalidOptions', 400, options.uiLang));
 	}
 	return boApi<Blob>(path, {

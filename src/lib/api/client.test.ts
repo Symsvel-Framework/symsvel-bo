@@ -107,12 +107,22 @@ describe('Bounded authenticated binary responses', () => {
 		vi.unstubAllEnvs();
 		maintenanceState.set('unknown');
 	});
-	const init = { accessToken: 'example-token', credentials: 'omit' as const, binary: { maxBytes: 4, mimeType: 'application/pdf' } };
+	const init = {
+		accessToken: 'example-token',
+		credentials: 'omit' as const,
+		binary: { maxBytes: 4, mimeType: 'application/pdf' }
+	};
 
 	it('preserves binary bytes, authorization, locale and maintenance observation', async () => {
-		vi.mocked(fetch).mockResolvedValueOnce(new Response(new Uint8Array([0, 1, 2, 255]), {
-			headers: { 'Content-Type': 'application/pdf', 'Content-Length': '4', 'X-SymSvel-Maintenance': 'false' }
-		}));
+		vi.mocked(fetch).mockResolvedValueOnce(
+			new Response(new Uint8Array([0, 1, 2, 255]), {
+				headers: {
+					'Content-Type': 'application/pdf',
+					'Content-Length': '4',
+					'X-SymSvel-Maintenance': 'false'
+				}
+			})
+		);
 		const blob = await api<Blob>('/apibo/example/document', { ...init, uiLang: 'fr' });
 		expect(blob.type).toBe('application/pdf');
 		expect(new Uint8Array(await blob.arrayBuffer())).toEqual(new Uint8Array([0, 1, 2, 255]));
@@ -134,34 +144,57 @@ describe('Bounded authenticated binary responses', () => {
 			},
 			cancel
 		});
-		vi.mocked(fetch).mockResolvedValueOnce(new Response(body, { headers: { 'Content-Type': 'application/pdf' } }));
+		vi.mocked(fetch).mockResolvedValueOnce(
+			new Response(body, { headers: { 'Content-Type': 'application/pdf' } })
+		);
 		await expect(api('/apibo/example/document', { ...init, uiLang: 'fr' })).rejects.toMatchObject({
-			code: 'binary_tooLarge', status: 413, message: 'La réponse dépasse la taille maximale autorisée.'
+			code: 'binary_tooLarge',
+			status: 413,
+			message: 'La réponse dépasse la taille maximale autorisée.'
 		});
 		expect(cancel).toHaveBeenCalledOnce();
 		expect(count).toBeLessThan(5);
 	});
 
 	it('rejects unexpected content and incomplete HTTP success without exposing the response', async () => {
-		vi.mocked(fetch).mockResolvedValueOnce(new Response('<html>', { headers: { 'Content-Type': 'text/html' } }));
+		vi.mocked(fetch).mockResolvedValueOnce(
+			new Response('<html>', { headers: { 'Content-Type': 'text/html' } })
+		);
 		await expect(api('/apibo/example/document', { ...init, uiLang: 'de' })).rejects.toMatchObject({
-			code: 'binary_invalidResponse', message: 'Invalid binary response.'
+			code: 'binary_invalidResponse',
+			message: 'Invalid binary response.'
 		});
 		vi.mocked(fetch).mockResolvedValueOnce(new Response(null, { status: 204 }));
-		await expect(api('/apibo/example/document', init)).rejects.toMatchObject({ code: 'binary_invalidResponse' });
+		await expect(api('/apibo/example/document', init)).rejects.toMatchObject({
+			code: 'binary_invalidResponse'
+		});
 	});
 
 	it('preserves JSON authorization errors and observes maintenance on errors', async () => {
-		vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ error: { code: 'unauthorized', message: 'Denied' } }), {
-			status: 401, headers: { 'Content-Type': 'application/json', 'X-SymSvel-Maintenance': 'true', 'X-SymSvel-Maintenance-Mode': 'technical' }
-		}));
-		await expect(api('/apibo/example/document', init)).rejects.toMatchObject({ status: 401, code: 'unauthorized' });
+		vi.mocked(fetch).mockResolvedValueOnce(
+			new Response(JSON.stringify({ error: { code: 'unauthorized', message: 'Denied' } }), {
+				status: 401,
+				headers: {
+					'Content-Type': 'application/json',
+					'X-SymSvel-Maintenance': 'true',
+					'X-SymSvel-Maintenance-Mode': 'technical'
+				}
+			})
+		);
+		await expect(api('/apibo/example/document', init)).rejects.toMatchObject({
+			status: 401,
+			code: 'unauthorized'
+		});
 		expect(get(maintenanceState)).toBe('technical');
 	});
 
 	it('rejects invalid limits or public requests before contacting the backend', async () => {
-		await expect(api('/apibo/example/document', { ...init, binary: { ...init.binary, maxBytes: 0 } })).rejects.toMatchObject({ code: 'binary_invalidOptions' });
-		await expect(api('/apibo/example/document', { ...init, public: true })).rejects.toMatchObject({ code: 'binary_invalidOptions' });
+		await expect(
+			api('/apibo/example/document', { ...init, binary: { ...init.binary, maxBytes: 0 } })
+		).rejects.toMatchObject({ code: 'binary_invalidOptions' });
+		await expect(api('/apibo/example/document', { ...init, public: true })).rejects.toMatchObject({
+			code: 'binary_invalidOptions'
+		});
 		expect(fetch).not.toHaveBeenCalled();
 	});
 });
@@ -172,16 +205,22 @@ describe('Binary MIME syntax', () => {
 		vi.stubGlobal('fetch', vi.fn());
 		try {
 			const mimeType = 'application/vnd.example+json';
-			vi.mocked(fetch).mockResolvedValueOnce(new Response('data', {
-				headers: { 'Content-Type': mimeType }
-			}));
+			vi.mocked(fetch).mockResolvedValueOnce(
+				new Response('data', {
+					headers: { 'Content-Type': mimeType }
+				})
+			);
 			const result = await api<Blob>('/apibo/example/document', {
-				accessToken: 'example-token', binary: { maxBytes: 16, mimeType }
+				accessToken: 'example-token',
+				binary: { maxBytes: 16, mimeType }
 			});
 			expect(result.type).toBe(mimeType);
-			await expect(api('/apibo/example/document', {
-				accessToken: 'example-token', binary: { maxBytes: 16, mimeType: 'application/*' }
-			})).rejects.toMatchObject({ code: 'binary_invalidOptions' });
+			await expect(
+				api('/apibo/example/document', {
+					accessToken: 'example-token',
+					binary: { maxBytes: 16, mimeType: 'application/*' }
+				})
+			).rejects.toMatchObject({ code: 'binary_invalidOptions' });
 			expect(fetch).toHaveBeenCalledOnce();
 		} finally {
 			vi.unstubAllGlobals();
