@@ -70,3 +70,45 @@ jobs:
           test -f build/index.html
           test -f build/.htaccess
           test -f build/robots.txt
+
+  documents-browser:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Symsvel-Framework/symsvel-module-documents
+          ref: a78ec88b741b8940d37e3fbbe1b3f8677218370d
+          path: .symdocuments-ci
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Assemble actual Documents components and dictionaries (CI only)
+        run: |
+          set -euo pipefail
+          test ! -e src/lib/modules/documents
+          test ! -e src/lib/translations/documents
+          mkdir -p src/lib/modules/documents src/lib/translations/documents
+          cp .symdocuments-ci/bo/src/lib/modules/documents/* src/lib/modules/documents/
+          cp .symdocuments-ci/bo/src/lib/translations/*.ts src/lib/translations/documents/
+          cp .symdocuments-ci/tests/svelte/documents.svelte.spec.ts src/lib/modules/documents/
+          cp tests/fixtures/documents-browser.fixture src/lib/modules/documents/documents-browser.svelte.spec.ts
+          rm -rf .symdocuments-ci
+      - run: npm ci
+      - run: npm run check
+      - run: npx playwright install --with-deps chromium
+      - name: Qualify actual components and authenticated transport together
+        env:
+          PUBLIC_API_URL: https://backend.qualification.test
+        run: npm run test:unit -- --run src/lib/modules/documents/documents.svelte.spec.ts src/lib/modules/documents/documents-browser.svelte.spec.ts
+      - name: Verify static assembly build
+        env:
+          PUBLIC_API_URL: https://backend.qualification.test
+        run: npm run build
