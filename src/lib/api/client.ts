@@ -1,4 +1,6 @@
 import { localizedApiPath, type ApiLocaleOptions } from './locales';
+import { observeMaintenance } from './maintenance';
+import { binaryError, readBinaryResponse, type BinaryResponseOptions } from './binary';
 
 export class ApiError extends Error {
 	constructor(
@@ -17,6 +19,8 @@ export type ApiRequestInit = RequestInit &
 		public?: boolean;
 		/** Optional access token supplied by the Auth integration. */
 		accessToken?: string;
+		/** Explicit bounded binary response; JSON remains the default. */
+		binary?: BinaryResponseOptions;
 	};
 
 export function apiBaseUrl(): string {
@@ -37,13 +41,26 @@ export async function api<T>(path: string, init: ApiRequestInit = {}): Promise<T
 		skipLocales,
 		uiLang,
 		translationLang,
+		binary,
 		...requestInit
 	} = init;
 	if (!path.startsWith('/') || path.startsWith('//') || /[\\\r\n]/.test(path)) {
 		throw new Error('API paths must be root-relative.');
 	}
+	if (
+		binary &&
+		(!Number.isSafeInteger(binary.maxBytes) ||
+			binary.maxBytes < 1 ||
+			!/^[a-z0-9][a-z0-9!#$&^_.+-]*\/[a-z0-9][a-z0-9!#$&^_.+-]*$/.test(binary.mimeType) ||
+			isPublic ||
+			!accessToken ||
+			requestInit.body ||
+			(requestInit.method && requestInit.method.toUpperCase() !== 'GET'))
+	) {
+		throw binaryError('invalidOptions', 400, uiLang);
+	}
 	const headers = new Headers(requestInit.headers);
-	headers.set('Accept', 'application/json');
+	headers.set('Accept', binary?.mimeType ?? 'application/json');
 	if (requestInit.body && !headers.has('Content-Type') && !(requestInit.body instanceof FormData)) {
 		headers.set('Content-Type', 'application/json');
 	}
@@ -58,12 +75,43 @@ export async function api<T>(path: string, init: ApiRequestInit = {}): Promise<T
 		`${apiBaseUrl()}${localizedApiPath(path, { skipLocales, uiLang, translationLang })}`,
 		{
 			...requestInit,
+			...(binary ? { redirect: 'error' as const, cache: 'no-store' as const } : {}),
 			credentials: isPublic ? 'omit' : requestInit.credentials,
 			headers
 		}
 	);
-	if (response.ok && response.status === 204) return undefined as T;
+	if (binary) {
+		observeMaintenance(response);
+		if (response.ok) {
+			return (await readBinaryResponse(response, binary, uiLang, requestInit.signal)) as T;
+		}
+		// Preserve the normal JSON error contract, but bound even error bodies.
+		let payload: { error?: { message?: unknown; code?: unknown } } = {};
+		try {
+			const errorBody = await readBinaryResponse(
+				response,
+				{ maxBytes: 65536, mimeType: 'application/json' },
+				uiLang,
+				requestInit.signal,
+				true
+			);
+			payload = JSON.parse(await errorBody.text()) ?? {};
+		} catch {
+			requestInit.signal?.throwIfAborted();
+		}
+		observeMaintenance(response, payload);
+		throw new ApiError(
+			typeof payload?.error?.message === 'string' ? payload.error.message : 'API request failed.',
+			response.status,
+			typeof payload?.error?.code === 'string' ? payload.error.code : undefined
+		);
+	}
+	if (response.ok && response.status === 204) {
+		observeMaintenance(response);
+		return undefined as T;
+	}
 	const payload = await response.json().catch(() => ({}));
+	observeMaintenance(response, payload);
 	if (!response.ok) {
 		const error = payload?.error;
 		throw new ApiError(

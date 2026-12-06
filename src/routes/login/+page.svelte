@@ -7,23 +7,40 @@
 	import { uiLanguage } from '../../lib/api/locales';
 	import { generatedTranslation } from '../../lib/i18n/generated-translations';
 
-	// Auth owns the sign-in words even though this native route lives in BO.
-	const t = $derived({
-		title: generatedTranslation($uiLanguage, 'bo.auth.signIn.title') ?? 'Connexion',
-		intro:
-			generatedTranslation($uiLanguage, 'bo.auth.signIn.intro') ??
-			'Connectez-vous à l’administration.',
-		email: generatedTranslation($uiLanguage, 'bo.auth.signIn.email') ?? 'Adresse e-mail',
-		password: generatedTranslation($uiLanguage, 'bo.auth.signIn.password') ?? 'Mot de passe',
-		busy: generatedTranslation($uiLanguage, 'bo.auth.signIn.busy') ?? 'Connexion…',
-		submit: generatedTranslation($uiLanguage, 'bo.auth.signIn.submit') ?? 'Se connecter',
-		invalidCredentials:
-			generatedTranslation($uiLanguage, 'bo.auth.signIn.invalidCredentials') ??
-			'Identifiants incorrects.',
-		failure:
-			generatedTranslation($uiLanguage, 'bo.auth.signIn.failure') ??
-			'Connexion impossible pour le moment.'
-	});
+	// Auth owns the sign-in dictionary; the host also works before module assembly.
+	const copy = {
+		fr: {
+			title: 'Connexion',
+			intro: 'Connectez-vous à l’administration.',
+			email: 'Adresse e-mail',
+			password: 'Mot de passe',
+			busy: 'Connexion…',
+			submit: 'Se connecter',
+			invalidCredentials: 'Identifiants incorrects.',
+			failure: 'Connexion impossible pour le moment.'
+		},
+		en: {
+			title: 'Sign in',
+			intro: 'Sign in to the administration area.',
+			email: 'Email address',
+			password: 'Password',
+			busy: 'Signing in…',
+			submit: 'Sign in',
+			invalidCredentials: 'Invalid credentials.',
+			failure: 'Sign-in currently unavailable.'
+		}
+	};
+	const language = $derived(
+		$uiLanguage?.trim().toLowerCase().replace(/_/g, '-').split('-')[0] === 'fr' ? 'fr' : 'en'
+	);
+	const t = $derived(
+		Object.fromEntries(
+			Object.entries(copy[language]).map(([key, fallback]) => [
+				key,
+				generatedTranslation($uiLanguage, `bo.auth.signIn.${key}`) ?? fallback
+			])
+		) as typeof copy.en
+	);
 
 	const brandName = getProjectBrand();
 	let email = $state('');

@@ -1,4 +1,5 @@
 import { api, ApiError, type ApiRequestInit } from './client';
+import { binaryError, type BinaryResponseOptions } from './binary';
 
 export type BoIdentity = { id: number; context: 'bo' };
 /** Access tokens only. The refresh secret never enters JavaScript. */
@@ -332,4 +333,34 @@ export async function boApi<T>(path: string, init: ApiRequestInit = {}): Promise
 		}
 		throw error;
 	}
+}
+
+/** Bounded private binary GET through the existing authenticated BO session. */
+export function boApiBlob(
+	path: string,
+	binary: BinaryResponseOptions,
+	options: Pick<ApiRequestInit, 'signal' | 'uiLang' | 'translationLang' | 'skipLocales'> = {}
+): Promise<Blob> {
+	const pathname = path.split('?', 1)[0];
+	if (
+		!pathname.startsWith('/apibo/') ||
+		Array.from(path).some((character) => {
+			const code = character.charCodeAt(0);
+			return code <= 32 || code === 127;
+		}) ||
+		path.includes('\\') ||
+		path.includes('#') ||
+		/%(?:2f|5c|2e)/i.test(pathname) ||
+		/(?:^|\/)\.{1,2}(?:\/|$)/.test(pathname)
+	) {
+		return Promise.reject(binaryError('invalidOptions', 400, options.uiLang));
+	}
+	return boApi<Blob>(path, {
+		method: 'GET',
+		binary,
+		signal: options.signal,
+		uiLang: options.uiLang,
+		translationLang: options.translationLang,
+		skipLocales: options.skipLocales
+	});
 }

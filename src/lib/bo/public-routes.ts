@@ -6,6 +6,8 @@ export function isPublicBoRoute(pathname: string): boolean {
 	return (
 		pathname === '/' ||
 		pathname === '/login' ||
+		pathname === '/maintenance' ||
+		pathname === '/maintenance/' ||
 		pathname === '/two-factor' ||
 		pathname === '/verify-email-change' ||
 		pathname.startsWith('/auth/')

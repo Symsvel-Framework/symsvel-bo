@@ -1,0 +1,192 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { page } from 'vitest/browser';
+import { render } from 'vitest-browser-svelte';
+import { get } from 'svelte/store';
+import { boApi, boApiBlob, loginBo, logoutBo } from '../../api/session';
+import { maintenanceState } from '../../api/maintenance';
+import { DocumentList, DocumentSelector, DocumentUploader, DocumentViewer, type DocumentItem } from './index';
+
+const bytes = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLttAAAAABJRU5ErkJggg=='), (c) => c.charCodeAt(0));
+const item: DocumentItem = { id: 'opaque', originalName: 'preuve été.png', mimeType: 'image/png', size: bytes.byteLength, visibility: 'private' };
+const attachment = '/apibo/fixture-records/7/attachment';
+const accessToken = 'a'.repeat(43);
+
+function json(value: unknown, status = 200, headers: Record<string, string> = {}) {
+    return new Response(JSON.stringify(value), { status, headers: { 'Content-Type': 'application/json', ...headers } });
+}
+function binary(type = 'image/png', content = bytes) {
+    return new Response(content, { headers: { 'Content-Type': type, 'Content-Length': String(content.byteLength), 'X-SymSvel-Maintenance': 'false' } });
+}
+function preview(_document: DocumentItem, signal: AbortSignal) {
+    return boApiBlob(attachment + '/preview', { maxBytes: 1024, mimeType: item.mimeType }, { signal, uiLang: 'fr' });
+}
+function choose() {
+    const input = document.querySelector<HTMLInputElement>('input[type=file]');
+    if (!input) throw new Error('Missing fixture file input');
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([bytes], item.originalName, { type: item.mimeType }));
+    input.files = transfer.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+describe('Assembled Documents with actual BO client and session in Chromium', () => {
+    let calls: { url: URL; init?: RequestInit }[];
+    let business: (url: URL, init?: RequestInit) => Promise<Response>;
+    const mockFetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+        const url = new URL(input instanceof Request ? input.url : String(input), location.origin);
+        calls.push({ url, init });
+        switch (url.pathname) {
+            case '/apibo/auth/browser/login':
+                return json({ access_token: accessToken, expires_at: new Date(Date.now() + 600_000).toISOString(), token_type: 'Bearer' });
+            case '/apibo/auth/me':
+                return json({ id: 1, context: 'bo' });
+            case '/apibo/auth/browser/logout':
+                return new Response(null, { status: 204 });
+            case '/apibo/auth/browser/refresh':
+                return json({ error: { code: 'unauthorized' } }, 401);
+            default:
+                return business(url, init);
+        }
+    };
+    beforeEach(async () => {
+        calls = [];
+        business = async () => { throw new Error('Unexpected business request'); };
+        vi.stubGlobal('fetch', mockFetch);
+        await logoutBo();
+        await loginBo('fixture@example.test', 'fixture-password');
+        calls.length = 0;
+        maintenanceState.set('unknown');
+    });
+    afterEach(async () => {
+        await logoutBo();
+        maintenanceState.set('unknown');
+        vi.restoreAllMocks();
+        vi.unstubAllGlobals();
+    });
+
+    it('uploads multipart, delegates object selection, previews and downloads exact bytes through the real session', async () => {
+        business = async (url, init) => {
+            if (url.pathname === attachment && init?.method === 'POST') {
+                const form = init.body;
+                if (!(form instanceof FormData)) throw new Error('Missing multipart form');
+                const file = form.get('file');
+                if (!(file instanceof File)) throw new Error('Missing uploaded file');
+                expect(file.name).toBe(item.originalName);
+                expect(new Uint8Array(await file.arrayBuffer())).toEqual(bytes);
+                expect(new Headers(init.headers).has('Content-Type')).toBe(false);
+                return json({ data: { id: item.id } }, 201);
+            }
+            if (url.pathname === attachment + '/preview') return binary();
+            if (url.pathname === attachment + '/download') return binary('application/octet-stream');
+            throw new Error('Unexpected business route');
+        };
+        const uploader = render(DocumentUploader, {
+            language: 'fr', maxBytes: 1024,
+            onUpload: async (file: File) => {
+                const body = new FormData();
+                body.append('file', file);
+                await boApi(attachment, { method: 'POST', body, uiLang: 'fr' });
+            }
+        });
+        choose();
+        expect(calls).toHaveLength(0);
+        await page.getByRole('button', { name: 'Téléverser', exact: true }).click();
+        await expect.element(page.getByRole('status')).toHaveTextContent('Fichier téléversé.');
+        uploader.unmount();
+        const select = vi.fn();
+        const selector = render(DocumentSelector, { documents: [item], language: 'de', onSelect: select });
+        await page.getByRole('button', { name: 'Select', exact: true }).click();
+        expect(select).toHaveBeenCalledWith(item);
+        selector.unmount();
+        const open = vi.fn();
+        const list = render(DocumentList, { documents: [item], language: 'fr', onPreview: open });
+        await page.getByRole('button', { name: 'Prévisualiser', exact: true }).click();
+        expect(open).toHaveBeenCalledWith(item);
+        list.unmount();
+
+        const revoke = vi.spyOn(URL, 'revokeObjectURL');
+        const downloaded = vi.fn();
+        const viewer = render(DocumentViewer, {
+            document: item, language: 'fr', publicUrl: 'https://never.example.test/private.png',
+            maxPreviewBytes: 1024, loadPrivatePreview: preview,
+            onDownload: async (selected: DocumentItem) => {
+                const blob = await boApiBlob(attachment + '/download', { maxBytes: 1024, mimeType: 'application/octet-stream' }, { uiLang: 'fr' });
+                expect(blob.size).toBe(selected.size);
+                downloaded(new Uint8Array(await blob.arrayBuffer()));
+            }
+        });
+        await expect.element(page.getByRole('img', { name: item.originalName })).toBeVisible();
+        const src = document.querySelector('img')?.getAttribute('src');
+        expect(src).toMatch(/^blob:/);
+        await page.getByRole('button', { name: 'Télécharger' }).click();
+        await expect.poll(() => downloaded.mock.calls.length).toBe(1);
+        expect(downloaded).toHaveBeenCalledWith(bytes);
+        viewer.unmount();
+        expect(revoke).toHaveBeenCalledWith(src);
+        expect(calls.map(({ url }) => url.pathname)).toEqual([attachment, attachment + '/preview', attachment + '/download']);
+        for (const { url, init } of calls) {
+            expect(url.searchParams.get('ui_lang')).toBe('fr');
+            expect(init?.credentials).toBe('omit');
+            expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer ' + accessToken);
+            if (init?.method === 'GET') {
+                expect(init.redirect).toBe('error');
+                expect(init.cache).toBe('no-store');
+            }
+        }
+        expect(get(maintenanceState)).toBe('open');
+    });
+
+    it('rejects unexpected MIME, excessive bytes, truncated blobs and authorization denial without a preview URL', async () => {
+        const create = vi.spyOn(URL, 'createObjectURL');
+        for (const response of [
+            () => binary('text/html'),
+            () => binary('image/png', new Uint8Array(1025)),
+            () => binary('image/png', new Uint8Array(1)),
+            () => json({ error: { code: 'forbidden' } }, 403)
+        ]) {
+            business = async () => response();
+            const viewer = render(DocumentViewer, { document: item, maxPreviewBytes: 1024, language: 'de', loadPrivatePreview: preview });
+            await expect.element(page.getByRole('alert')).toHaveTextContent('The preview could not be loaded.');
+            expect(document.querySelector('img')).toBeNull();
+            viewer.unmount();
+        }
+        expect(create).not.toHaveBeenCalled();
+    });
+
+    it('observes maintenance from native JSON errors and refuses binary content', async () => {
+        const create = vi.spyOn(URL, 'createObjectURL');
+        business = async () => json({ maintenance: true, maintenance_mode: 'technical', error: { code: 'maintenance' } }, 503, {
+            'X-SymSvel-Maintenance': 'true', 'X-SymSvel-Maintenance-Mode': 'technical'
+        });
+        const viewer = render(DocumentViewer, { document: item, language: 'fr', maxPreviewBytes: 1024, loadPrivatePreview: preview });
+        await expect.element(page.getByRole('alert')).toHaveTextContent('Impossible de charger la prévisualisation.');
+        expect(get(maintenanceState)).toBe('technical');
+        expect(create).not.toHaveBeenCalled();
+        viewer.unmount();
+    });
+
+    it('does not expose late bytes after logout or after the component is unmounted', async () => {
+        const create = vi.spyOn(URL, 'createObjectURL');
+        let deferred = Promise.withResolvers<Response>();
+        business = async () => deferred.promise;
+        const viewer = render(DocumentViewer, { document: item, maxPreviewBytes: 1024, loadPrivatePreview: preview });
+        await expect.poll(() => calls.some(({ url }) => url.pathname === attachment + '/preview')).toBe(true);
+        await logoutBo();
+        deferred.resolve(binary());
+        await expect.element(page.getByRole('alert')).toHaveTextContent('The preview could not be loaded.');
+        expect(create).not.toHaveBeenCalled();
+        viewer.unmount();
+
+        await loginBo('fixture@example.test', 'fixture-password');
+        calls.length = 0;
+        deferred = Promise.withResolvers<Response>();
+        const next = render(DocumentViewer, { document: item, maxPreviewBytes: 1024, loadPrivatePreview: preview });
+        await expect.poll(() => calls.length).toBe(1);
+        const signal = calls[0].init?.signal;
+        next.unmount();
+        expect(signal?.aborted).toBe(true);
+        deferred.resolve(binary());
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        expect(create).not.toHaveBeenCalled();
+    });
+});

@@ -53,5 +53,16 @@ export default {
     "alerts": "Alertes système",
     "documentation": "Documentation",
     "loading": "Chargement des modules autorisés…"
+  },
+  "maintenance": {
+    "title": "Maintenance en cours",
+    "description": "Le back-office est temporairement indisponible. Merci de votre patience.",
+    "checking": "Vérification automatique de la disponibilité…",
+    "functionalNotice": "La maintenance fonctionnelle est active. Les administrateurs habilités peuvent la désactiver dans Paramètres."
+  },
+  "apiBinary": {
+    "invalidOptions": "Requête binaire invalide.",
+    "tooLarge": "La réponse dépasse la taille maximale autorisée.",
+    "invalidResponse": "Réponse binaire invalide."
   }
 } as const;

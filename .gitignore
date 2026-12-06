@@ -43,5 +43,6 @@ vite.config.ts.timestamp-*
 *.swp
 *~
 
-# CI/CD of the framework is not part of the application project
-/.github/workflows/
+# Framework workflows are not part of consumer projects; allow the activated deployment.
+/.github/workflows/*
+!/.github/workflows/deploy.yml
