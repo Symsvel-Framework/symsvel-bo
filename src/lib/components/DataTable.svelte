@@ -143,18 +143,19 @@
 											: (action.variant ?? 'secondary')}
 										disabled={loading || action.disabled?.(row)}
 										onclick={() => action.onClick(row)}
-										>{typeof action.label === 'function' ? action.label(row) : action.label}</Button
 									>
+										{typeof action.label === 'function' ? action.label(row) : action.label}
+									</Button>
 								{/each}
 							</td>
 						{/if}
 					</tr>
 				{:else}
-					<tr
-						><td colspan={columns.length + (actions.length > 0 ? 1 : 0)} class="bo-data-table-empty"
-							>{loading ? t.loading : (emptyMessage ?? t.empty)}</td
-						></tr
-					>
+					<tr>
+						<td colspan={columns.length + (actions.length > 0 ? 1 : 0)} class="bo-data-table-empty">
+							{loading ? t.loading : (emptyMessage ?? t.empty)}
+						</td>
+					</tr>
 				{/each}
 			</tbody>
 		</table>

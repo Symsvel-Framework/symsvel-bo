@@ -32,8 +32,10 @@
 			type="button"
 			class="bo-modal-close"
 			aria-label={closeLabel}
-			onclick={() => dialog.close()}>×</button
+			onclick={() => dialog.close()}
 		>
+			×
+		</button>
 	</header>
 	<div class="bo-modal-body">
 		{@render children()}

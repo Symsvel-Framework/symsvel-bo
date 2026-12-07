@@ -59,6 +59,10 @@ The installed npm lockfile is audited with `npm audit --audit-level=low` before 
 
 Dependabot pull requests are read-only: formatting drift is checked, never pushed back by CI. The existing same-repository formatting behavior remains unchanged for maintainers.
 
+FR : si une mise à jour de Prettier ou de son plugin Svelte entraîne une dérive, le mainteneur peut appliquer le formatage produit par la CI sur la branche de la PR Dependabot existante, puis relancer la qualification complète. Ne pas assouplir les droits du bot ni désactiver le contrôle.
+
+EN: if a Prettier or Svelte plugin update causes formatting drift, the maintainer may apply the CI-generated formatting on the existing Dependabot PR branch and qualify it again. Do not relax bot permissions or disable the check.
+
 ### Qualified npm security update
 
 The blocking npm audit exposed vulnerable SvelteKit, static adapter and lint-tool dependencies. The lockfile was regenerated with `npm audit fix --package-lock-only --ignore-scripts` (no `--force`), then validated on an isolated qualification branch with `npm ci`, a blocking audit, formatting, Chromium, QA and the static build check. Direct dependency constraints remain unchanged. The transitive minimatch upgrade from 10 to 11 follows the updated ESLint and TypeScript ESLint requirements. Only the qualified lockfile is integrated; the temporary qualification workflow is not included on dev.
