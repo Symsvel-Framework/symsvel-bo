@@ -16,7 +16,9 @@ describe('BO conditional navigation refresh', () => {
 it('keeps recovery and native probe boundaries independent of configured menus', () => {
 	expect(source).toContain("'../modules/menus/AuthenticatedMenuOutlet.svelte'");
 	// Recovery now uses the complete probe-filtered native list, not pinned routes.
-	expect(source).toContain('modules.map((module) => ({ path: module.path, label: module.label[language] }))');
+	expect(source).toContain(
+		'modules.map((module) => ({ path: module.path, label: module.label[language] }))'
+	);
 	expect(source).toContain('{nativeEntries}');
 	expect(source).toContain('{#each modules as module (module.path)}');
 	expect(source).not.toContain("new Set(['/settings', '/menus'])");
