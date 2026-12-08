@@ -2,7 +2,12 @@ import { get } from 'svelte/store';
 import { page } from 'vitest/browser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import { localizedApiPath, setTranslationLanguage, setUiLanguage, uiLanguage } from '../api/locales';
+import {
+	localizedApiPath,
+	setTranslationLanguage,
+	setUiLanguage,
+	uiLanguage
+} from '../api/locales';
 import AdminLanguageBar from './AdminLanguageBar.svelte';
 
 const languages = [
@@ -19,7 +24,9 @@ describe('AdminLanguageBar', () => {
 	it('displays independent interface and translation languages and delegates selection', async () => {
 		setUiLanguage('fr');
 		setTranslationLanguage('en');
-		expect(localizedApiPath('/apibo/example')).toBe('/apibo/example?ui_lang=fr&translation_lang=en');
+		expect(localizedApiPath('/apibo/example')).toBe(
+			'/apibo/example?ui_lang=fr&translation_lang=en'
+		);
 		const onChange = vi.fn(setTranslationLanguage);
 		render(AdminLanguageBar, { value: 'en', languages, onChange });
 		await expect.element(page.getByText("Langue d'interface", { exact: true })).toBeVisible();
@@ -28,7 +35,9 @@ describe('AdminLanguageBar', () => {
 		await page.getByRole('option', { name: /Français/ }).click();
 		expect(onChange).toHaveBeenCalledExactlyOnceWith('fr');
 		expect(get(uiLanguage)).toBe('fr');
-		expect(localizedApiPath('/apibo/example')).toBe('/apibo/example?ui_lang=fr&translation_lang=fr');
+		expect(localizedApiPath('/apibo/example')).toBe(
+			'/apibo/example?ui_lang=fr&translation_lang=fr'
+		);
 	});
 
 	it('preserves the editing lock and falls back to English', async () => {
