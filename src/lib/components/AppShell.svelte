@@ -231,22 +231,22 @@
 			</nav>
 			{#snippet nativeModules()}
 				<nav class="bo-nav" aria-label={t.modules}>
-				{#if remainingModules.length > 0}
-					<div class="bo-nav-section">
-						<span>{t.modules}</span>
-						{#each remainingModules as module (module.path)}
-							<a
-								class:active={active(module.path)}
-								aria-current={active(module.path) ? 'page' : undefined}
-								href={resolve(module.path.slice(1) as Path)}
-							>
-								{module.label[language]}
-							</a>
-						{/each}
-					</div>
-				{:else if modulesPending}
-					<p class="bo-nav-loading" role="status">{t.loading}</p>
-				{/if}
+					{#if remainingModules.length > 0}
+						<div class="bo-nav-section">
+							<span>{t.modules}</span>
+							{#each remainingModules as module (module.path)}
+								<a
+									class:active={active(module.path)}
+									aria-current={active(module.path) ? 'page' : undefined}
+									href={resolve(module.path.slice(1) as Path)}
+								>
+									{module.label[language]}
+								</a>
+							{/each}
+						</div>
+					{:else if modulesPending}
+						<p class="bo-nav-loading" role="status">{t.loading}</p>
+					{/if}
 				</nav>
 			{/snippet}
 			{#if MenuOutlet && configuredMenusEnabled && !modulesPending}
