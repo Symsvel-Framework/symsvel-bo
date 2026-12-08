@@ -1,7 +1,7 @@
 export default {
   "languageBar": {
-    "interfaceLanguage": "Langue de l’interface",
-    "editingIn": "Langue en cours de traduction",
+    "interfaceLanguage": "Langue d'interface",
+    "editingIn": "Éditer en",
     "language": "Langue de traduction"
   },
   "password": {
