@@ -47,6 +47,8 @@ d'une option visuelle.
 | **DataTable**  | `components/DataTable.svelte`  | Tableau avec tri déclaré, filtres, actions et pagination |
 | **Pagination** | `components/Pagination.svelte` | Sélecteur 10/20/50/100 et navigation de pages            |
 
+| **AdminLanguageBar** | `components/AdminLanguageBar.svelte` | Contexte des langues d'interface et de traduction |
+
 `AppShell.svelte` est un composant **interne au BO hôte**, pas une primitive
 à importer dans les modules. Il n'existe pas encore de composant public
 `Badge`, `Tabs` ou `Accordion` : ne pas documenter de props fictives.
