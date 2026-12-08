@@ -34,3 +34,82 @@ test('native shell intersects configured routes with native probes and preserves
   await expect(sidebar.getByRole('link',{name:'Native allowed'})).toBeVisible();
   await expect(sidebar.getByRole('link',{name:'Native denied'})).toHaveCount(0);
 });
+
+async function mockSession(page:import('@playwright/test').Page) {
+  await page.route('**/api/health',r=>r.fulfill({json:{maintenance:false,data:{status:'ok'}}}));
+  await page.route('**/apibo/auth/browser/refresh?*',r=>r.fulfill({json:{access_token:token,expires_at:'2099-01-01T00:00:00Z',token_type:'Bearer'}}));
+  await page.route('**/apibo/auth/me?*',r=>r.fulfill({json:{id:7,context:'bo'}}));
+  await page.route('**/apibo/menus?*',r=>r.fulfill({json:{data:[]}}));
+  await page.route('**/apibo/settings?*',r=>r.fulfill({json:{data:[]}}));
+  await page.route('**/apibo/menu-allowed?*',r=>r.fulfill({json:{data:[]}}));
+  await page.route('**/apibo/menu-denied?*',r=>r.fulfill({status:403,json:{error:{code:'forbidden'}}}));
+  await page.route('**/apibo/menus/runtime/**',r=>r.fulfill({json:{data:{configured:false,items:[]}}}));
+}
+test('native administration exposes fixed scopes and keeps language independent',async({page})=>{
+  await mockSession(page);
+  const placements=[{scope:'bo',key:'shell.sidebar',labelKey:'bo.menus.slots.sidebar',toggleable:false},
+    {scope:'app',key:'shell.main',labelKey:'bo.menus.slots.main',toggleable:true},
+    {scope:'app',key:'shell.footer',labelKey:'bo.menus.slots.footer',toggleable:true}];
+  await page.route('**/apibo/menus/native?*',r=>r.fulfill({json:{data:{placements,routes:[],blocks:[],boReferences:['native.menu-allowed','native.menus','native.settings'],canEdit:true,canToggle:true}}}));
+  await page.route('**/apibo/menus/languages?*',r=>r.fulfill({json:{data:[{iso_code:'en',name:'English'},{iso_code:'fr',name:'Français'}]}}));
+  let saved=false;
+  await page.route('**/apibo/menus/native/*/*?*',r=>{
+    const url=new URL(r.request().url()), parts=url.pathname.split('/'), scope=parts.at(-2),key=parts.at(-1);
+    const detail={scope,key,enabled:scope==='bo',toggleable:scope==='app',generation:0,placementGeneration:0,legacyTopbar:false,items:[]};
+    if(r.request().method()==='PUT'){
+      const payload=r.request().postDataJSON();expect(scope).toBe('app');expect(payload.enabled).toBe(true);
+      expect(payload.generation).toBe(0);expect(payload.placementGeneration).toBe(0);saved=true;
+      return r.fulfill({json:{data:{...detail,...payload,generation:1,placementGeneration:1}}});
+    }
+    return r.fulfill({json:{data:detail}});
+  });
+  await page.goto('/menus');
+  const main=page.locator('.bo-content');
+  await expect(main.getByRole('button',{name:'BO',exact:true})).toBeVisible();
+  await expect(main.getByRole('button',{name:'Front',exact:true})).toHaveCount(0);
+  await expect(main.getByText('Native allowed',{exact:true})).toBeVisible();
+  await expect(main.getByText('Native denied',{exact:true})).toHaveCount(0);
+  await expect(main.locator('.language-bar')).toBeVisible();
+  await main.getByRole('button',{name:'App',exact:true}).click();
+  await expect(main.getByRole('checkbox')).not.toBeChecked();
+  await main.getByRole('checkbox').check();
+  await expect(main.getByRole('button',{name:'BO',exact:true})).toBeDisabled();
+  await main.getByRole('button',{name:/Enregistrer l’arborescence|Save tree/}).click();
+  await expect(main.getByRole('button',{name:'BO',exact:true})).toBeEnabled();
+  expect(saved).toBe(true);
+});
+test('editorial selector saves only membership and rejects stale changes',async({page})=>{
+  await mockSession(page);
+  const id='a'.repeat(32);
+  let rows=[
+    {scope:'app',key:'shell.main',enabled:false,eligible:true,selected:false,generation:0,placementGeneration:0},
+    {scope:'front',key:'shell.footer',enabled:true,eligible:false,selected:false,generation:0,placementGeneration:0}
+  ];
+  let writes=0;
+  await page.route('**/apibo/menus/content/'+id+'?*',r=>{
+    if(r.request().method()==='PUT'){
+      const body=r.request().postDataJSON();
+      expect(body.selection).toEqual(rows.map(({scope,key,generation,placementGeneration},i)=>({scope,key,generation,placementGeneration,selected:i===0?writes===0:false})));
+      writes++;
+      if(writes===2)return r.fulfill({status:409,json:{error:{code:'conflict'}}});
+      rows=rows.map((row,i)=>i===0?{...row,selected:true,generation:1,placementGeneration:1}:row);
+    }
+    return r.fulfill({json:{data:rows}});
+  });
+  await page.goto('/menu-selector-qualification');
+  const selector=page.locator('.content-menu-selector');
+  const checks=selector.getByRole('checkbox');
+  await expect(checks).toHaveCount(2);
+  await expect(checks.nth(1)).toBeDisabled();
+  await checks.nth(0).check();
+  await selector.getByRole('button',{name:/Enregistrer les associations|Save associations/}).click();
+  await expect(selector.getByRole('button',{name:/Enregistrer les associations|Save associations/})).toBeDisabled();
+  await expect(checks.nth(0)).toBeChecked();
+  await checks.nth(0).uncheck();
+  await selector.getByRole('button',{name:/Enregistrer les associations|Save associations/}).click();
+  await expect(selector.getByRole('alert')).toBeVisible();
+  expect(writes).toBe(2);
+  await expect(checks.nth(0)).not.toBeChecked();
+  await selector.getByRole('button',{name:/Recharger la version enregistrée|Reload saved version/}).click();
+  await expect(checks.nth(0)).toBeChecked();
+});
