@@ -19,10 +19,11 @@ describe('AdminLanguageBar', () => {
 	it('displays independent interface and translation languages and delegates selection', async () => {
 		setUiLanguage('fr');
 		setTranslationLanguage('en');
+		expect(localizedApiPath('/apibo/example')).toBe('/apibo/example?ui_lang=fr&translation_lang=en');
 		const onChange = vi.fn(setTranslationLanguage);
 		render(AdminLanguageBar, { value: 'en', languages, onChange });
-		await expect.element(page.getByText('Langue de l’interface', { exact: true })).toBeVisible();
-		await expect.element(page.getByText('Langue en cours de traduction', { exact: true })).toBeVisible();
+		await expect.element(page.getByText("Langue d'interface", { exact: true })).toBeVisible();
+		await expect.element(page.getByText('Éditer en', { exact: true })).toBeVisible();
 		await page.getByRole('button', { name: 'Langue de traduction' }).click();
 		await page.getByRole('option', { name: /Français/ }).click();
 		expect(onChange).toHaveBeenCalledExactlyOnceWith('fr');
