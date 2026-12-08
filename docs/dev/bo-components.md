@@ -554,5 +554,4 @@ FR : le test d'administration contrôle également le titre éditorial issu du c
 
 FR : qualification UX Menus post-CT : le navigateur vérifie la poignée de glisser-déposer, les groupes racine sans parent, les options de parent limitées aux groupes, la langue principale en mode monolingue malgré une langue en préouverture et l'ouverture forcée des groupes de sidebar contenant la route active. EN: post-CT Menus UX qualification covers native drag handles, root-only groups, group-only parent options, primary-language editing when multilingual is disabled despite a pre-open language, and sidebar groups kept open for the active route.
 
-
 FR : le test Chromium de drag & drop utilise les événements de souris sur les lignes elles-mêmes, vérifie le repère sans décalage de géométrie, l'insertion au centre d'un groupe, le déplacement d'un séparateur et l'ordre des racines soumis à l'API. EN: Chromium drag-and-drop qualification uses mouse gestures on actual rows, verifies the geometry-stable preview, insertion into a group, separator relocation and the root ordering sent to the API.
