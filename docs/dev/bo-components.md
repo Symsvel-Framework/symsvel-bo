@@ -550,5 +550,4 @@ FR : les entrées natives sondées transportent également la clé symbolique `n
 
 FR : la qualification navigateur Menus assemble maintenant la page d'administration réelle et ContentMenuSelector, en plus de l'outlet. Elle vérifie les scopes disponibles, le bandeau natif, les entrées BO, l'activation App, la protection des modifications non enregistrées et les conflits de générations du sélecteur. Les routes de fixture sont strictement CI. EN: Menus browser qualification assembles the actual administration page and ContentMenuSelector in addition to the outlet. It covers available scopes, the native language banner, BO entries, App activation, unsaved edits and selector generation conflicts. Fixture routes are CI-only.
 
-
 FR : le test d'administration contrôle également le titre éditorial issu du catalogue Contents plutôt que l'identifiant brut. EN: the editor browser test also checks the editorial title from the Contents catalogue rather than its raw identifier.
