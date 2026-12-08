@@ -17,6 +17,7 @@ test('native shell intersects configured routes with native probes and preserves
   });
   await page.goto('/dashboard');
   const sidebar=page.locator('.bo-sidebar');
+  await expect(sidebar.locator('[data-menu-placement="shell.sidebar"]')).toBeVisible();
   await expect(sidebar.getByRole('link',{name:'Native allowed'})).toHaveCount(1);
   await expect(sidebar.getByRole('link',{name:'Configured allowed'})).toHaveCount(0);
   await expect(sidebar.getByRole('link',{name:'Duplicate'})).toHaveCount(0);
@@ -28,6 +29,7 @@ test('native shell intersects configured routes with native probes and preserves
   configured=false;
   await page.evaluate(()=>window.dispatchEvent(new Event('symsvel:navigation-changed')));
   await expect(sidebar.getByRole('link',{name:'Configured allowed'})).toHaveCount(0);
+  await expect(sidebar.locator('[data-menu-placement="shell.sidebar"]')).toHaveCount(0);
   await expect(sidebar.getByRole('link',{name:'Native allowed'})).toBeVisible();
   await expect(sidebar.getByRole('link',{name:'Native denied'})).toHaveCount(0);
 });
