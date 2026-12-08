@@ -13,12 +13,13 @@ test('native shell intersects configured routes with native probes and preserves
   await page.route('**/apibo/menus/runtime/**',r=>{
     expect(r.request().headers().authorization).toBe('Bearer '+token);
     const sidebar=new URL(r.request().url()).pathname.endsWith('shell.sidebar');
-    return r.fulfill({json:{data:{configured,items:sidebar?[node(1,'Configured allowed','/menu-allowed'),node(2,'Configured denied','/menu-denied'),node(3,'Duplicate','/menu-allowed')]:[]}}});
+    return r.fulfill({json:{data:{configured,items:sidebar?[{...node(1,'Configured allowed','/untrusted'),nativeKey:'native.menu-allowed'},{...node(2,'Configured denied','/menu-denied'),nativeKey:'native.menu-denied'},node(3,'Duplicate','/menu-allowed')]:[]}}});
   });
   await page.goto('/dashboard');
   const sidebar=page.locator('.bo-sidebar');
   await expect(sidebar.locator('[data-menu-placement="shell.sidebar"]')).toBeVisible();
   await expect(sidebar.getByRole('link',{name:'Native allowed'})).toHaveCount(1);
+  await expect(sidebar.getByRole('link',{name:'Native allowed'})).toHaveAttribute('href','/menu-allowed');
   await expect(sidebar.getByRole('link',{name:'Configured allowed'})).toHaveCount(0);
   await expect(sidebar.getByRole('link',{name:'Duplicate'})).toHaveCount(0);
   await expect(sidebar.getByRole('link',{name:'Configured denied'})).toHaveCount(0);

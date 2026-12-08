@@ -125,7 +125,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Symsvel-Framework/symsvel-module-menus
-          ref: cb0f898976f1c701172bd5442201010ee105d7e4
+          ref: 7e3205895b922c80c5b0d3e4fcb83e0784ac7c0e
           path: .symmenus-ci
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -142,8 +142,8 @@ jobs:
           for slug in menu-allowed menu-denied settings; do
             mkdir -p "src/lib/modules/$slug"
           done
-          printf "export const boNavigation={path:'/menu-allowed',resource:'fixture',action:'list',probe:'/apibo/menu-allowed',label:{fr:'Native allowed',en:'Native allowed'}};\n" > src/lib/modules/menu-allowed/navigation.ts
-          printf "export const boNavigation={path:'/menu-denied',resource:'fixture',action:'list',probe:'/apibo/menu-denied',label:{fr:'Native denied',en:'Native denied'}};\n" > src/lib/modules/menu-denied/navigation.ts
+          printf "export const boNavigation={path:'/menu-allowed',resource:'menu-allowed',action:'list',probe:'/apibo/menu-allowed',label:{fr:'Native allowed',en:'Native allowed'}};\n" > src/lib/modules/menu-allowed/navigation.ts
+          printf "export const boNavigation={path:'/menu-denied',resource:'menu-denied',action:'list',probe:'/apibo/menu-denied',label:{fr:'Native denied',en:'Native denied'}};\n" > src/lib/modules/menu-denied/navigation.ts
           printf "export const boNavigation={path:'/settings',resource:'settings',action:'list',probe:'/apibo/settings',label:{fr:'Paramètres',en:'Settings'}};\n" > src/lib/modules/settings/navigation.ts
           cp tests/fixtures/menus-browser.fixture src/routes/menus-browser.e2e.ts
           rm -rf .symmenus-ci
