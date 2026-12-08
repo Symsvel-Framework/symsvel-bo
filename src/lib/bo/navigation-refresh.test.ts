@@ -12,3 +12,12 @@ describe('BO conditional navigation refresh', () => {
 		expect(source).toContain('availableBoNavigation(declaredBoNavigation()');
 	});
 });
+
+it('keeps recovery and native probe boundaries independent of configured menus', () => {
+	expect(source).toContain("'../modules/menus/AuthenticatedMenuOutlet.svelte'");
+	expect(source).toContain("new Set(['/settings', '/menus'])");
+	expect(source).toContain('{allowedPaths}');
+	expect(source).toContain('fallback={nativeModules}');
+	expect(source).toContain("$maintenanceState !== 'functional'");
+	expect(source).toContain('menuRevision += 1');
+});

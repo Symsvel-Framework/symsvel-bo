@@ -1,0 +1,29 @@
+import { expect,test } from '@playwright/test';
+const token='a'.repeat(43);
+const node=(id:number,label:string,href:string)=>({id,parent:null,kind:'route',label,labelKey:null,href,block:[]});
+test('native shell intersects configured routes with native probes and preserves recovery links',async({page})=>{
+  await page.route('**/api/health',r=>r.fulfill({json:{maintenance:false,data:{status:'ok'}}}));
+  await page.route('**/apibo/auth/browser/refresh?*',r=>r.fulfill({json:{access_token:token,expires_at:'2099-01-01T00:00:00Z',token_type:'Bearer'}}));
+  await page.route('**/apibo/auth/me?*',r=>r.fulfill({json:{id:7,context:'bo'}}));
+  await page.route('**/apibo/menus?*',r=>r.fulfill({json:{data:[]}}));
+  await page.route('**/apibo/settings?*',r=>r.fulfill({json:{data:[]}}));
+  await page.route('**/apibo/menu-allowed?*',r=>r.fulfill({json:{data:[]}}));
+  await page.route('**/apibo/menu-denied?*',r=>r.fulfill({status:403,json:{error:{code:'forbidden'}}}));
+  let configured=true;
+  await page.route('**/apibo/menus/runtime/**',r=>{
+    expect(r.request().headers().authorization).toBe('Bearer '+token);
+    const sidebar=new URL(r.request().url()).pathname.endsWith('shell.sidebar');
+    return r.fulfill({json:{data:{configured,items:sidebar?[node(1,'Configured allowed','/menu-allowed'),node(2,'Configured denied','/menu-denied')]:[]}}});
+  });
+  await page.goto('/dashboard');
+  const sidebar=page.locator('.bo-sidebar');
+  await expect(sidebar.getByRole('link',{name:'Configured allowed'})).toBeVisible();
+  await expect(sidebar.getByRole('link',{name:'Configured denied'})).toHaveCount(0);
+  await expect(sidebar.getByRole('link',{name:'Menus',exact:true})).toBeVisible();
+  await expect(sidebar.getByRole('link',{name:'Paramètres',exact:true})).toBeVisible();
+  configured=false;
+  await page.evaluate(()=>window.dispatchEvent(new Event('symsvel:navigation-changed')));
+  await expect(sidebar.getByRole('link',{name:'Configured allowed'})).toHaveCount(0);
+  await expect(sidebar.getByRole('link',{name:'Native allowed'})).toBeVisible();
+  await expect(sidebar.getByRole('link',{name:'Native denied'})).toHaveCount(0);
+});
