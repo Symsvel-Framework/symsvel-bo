@@ -184,15 +184,17 @@
 {#if identity}
 	<div class="bo-shell">
 		<aside class="bo-sidebar">
-			<a class="bo-brand" href={resolve('/dashboard')}
-				><strong>{$brandName}</strong><span>BO</span></a
-			>
+			<a class="bo-brand" href={resolve('/dashboard')}>
+				<strong>{$brandName}</strong><span>BO</span>
+			</a>
 			<nav class="bo-nav" aria-label={t.navigation}>
 				<a
 					class:active={active('/dashboard')}
 					aria-current={active('/dashboard') ? 'page' : undefined}
-					href={resolve('/dashboard')}>{t.dashboard}</a
+					href={resolve('/dashboard')}
 				>
+					{t.dashboard}
+				</a>
 				{#if modules.length > 0}
 					<div class="bo-nav-section">
 						<span>{t.modules}</span>
@@ -200,8 +202,10 @@
 							<a
 								class:active={active(module.path)}
 								aria-current={active(module.path) ? 'page' : undefined}
-								href={resolve(module.path.slice(1) as Path)}>{module.label[language]}</a
+								href={resolve(module.path.slice(1) as Path)}
 							>
+								{module.label[language]}
+							</a>
 						{/each}
 					</div>
 				{:else if modulesPending}
@@ -231,8 +235,10 @@
 								{#each alerts as alert (alert.id)}
 									<a
 										href={resolve(alert.path.slice(1) as Path)}
-										onclick={() => (alertsOpen = false)}>{alert.message[language]}</a
+										onclick={() => (alertsOpen = false)}
 									>
+										{alert.message[language]}
+									</a>
 								{/each}
 							</div>
 						{/if}
@@ -248,21 +254,27 @@
 						onclick={() => {
 							menuOpen = !menuOpen;
 							alertsOpen = false;
-						}}>A</button
+						}}
 					>
+						A
+					</button>
 					{#if menuOpen}
 						<div class="bo-account-menu" aria-label={t.account}>
 							<strong>{t.administrator} #{identity.id}</strong>
 							<a
 								class="bo-profile-link"
 								href={resolve('/profile' as Path)}
-								onclick={() => (menuOpen = false)}>{t.profile}</a
+								onclick={() => (menuOpen = false)}
 							>
+								{t.profile}
+							</a>
 							<a
 								class="bo-profile-link"
 								href={resolve('/documentation' as Path)}
-								onclick={() => (menuOpen = false)}>{t.documentation}</a
+								onclick={() => (menuOpen = false)}
 							>
+								{t.documentation}
+							</a>
 							<div class="bo-theme-choice">
 								<span>{t.theme}</span>
 								<Dropdown

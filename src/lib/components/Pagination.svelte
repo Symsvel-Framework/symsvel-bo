@@ -65,26 +65,34 @@
 			type="button"
 			aria-label={t.first}
 			disabled={loading || current <= 1}
-			onclick={() => goTo(1)}>«</Button
+			onclick={() => goTo(1)}
 		>
+			«
+		</Button>
 		<Button
 			type="button"
 			aria-label={t.previous}
 			disabled={loading || current <= 1}
-			onclick={() => goTo(current - 1)}>‹</Button
+			onclick={() => goTo(current - 1)}
 		>
+			‹
+		</Button>
 		<span aria-live="polite">{t.page(current, pages)}</span>
 		<Button
 			type="button"
 			aria-label={t.next}
 			disabled={loading || current >= pages}
-			onclick={() => goTo(current + 1)}>›</Button
+			onclick={() => goTo(current + 1)}
 		>
+			›
+		</Button>
 		<Button
 			type="button"
 			aria-label={t.last}
 			disabled={loading || current >= pages}
-			onclick={() => goTo(pages)}>»</Button
+			onclick={() => goTo(pages)}
 		>
+			»
+		</Button>
 	</div>
 </nav>
