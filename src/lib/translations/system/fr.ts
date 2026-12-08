@@ -1,4 +1,9 @@
 export default {
+  "languageBar": {
+    "interfaceLanguage": "Langue d'interface",
+    "editingIn": "Éditer en",
+    "language": "Langue de traduction"
+  },
   "password": {
     "length": "12 caractères minimum",
     "upper": "Une lettre majuscule",
