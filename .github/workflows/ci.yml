@@ -125,7 +125,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Symsvel-Framework/symsvel-module-menus
-          ref: 44691f8e0fbcf7ca927887ef83e253ab6145f4f7
+          ref: 7f6627703e0a676e47f4925f97a112d07b7521b9
           path: .symmenus-ci
           persist-credentials: false
       - uses: actions/setup-node@v4
