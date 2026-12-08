@@ -112,3 +112,42 @@ jobs:
         env:
           PUBLIC_API_URL: https://backend.qualification.test
         run: npm run build
+
+  menus-browser:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Symsvel-Framework/symsvel-module-menus
+          ref: 8e590b5b4a46c4de04e8f890f6891bdde286cd5c
+          path: .symmenus-ci
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Assemble actual native navigation components
+        run: |
+          set -euo pipefail
+          test ! -e src/lib/modules/menus
+          mkdir -p src/lib/modules/menus src/lib/translations/menus
+          cp .symmenus-ci/bo/src/lib/modules/menus/* src/lib/modules/menus/
+          cp .symmenus-ci/bo/src/lib/translations/*.ts src/lib/translations/menus/
+          for slug in menu-allowed menu-denied settings; do
+            mkdir -p "src/lib/modules/$slug"
+          done
+          printf "export const boNavigation={path:'/menu-allowed',resource:'fixture',action:'list',probe:'/apibo/menu-allowed',label:{fr:'Native allowed',en:'Native allowed'}};\n" > src/lib/modules/menu-allowed/navigation.ts
+          printf "export const boNavigation={path:'/menu-denied',resource:'fixture',action:'list',probe:'/apibo/menu-denied',label:{fr:'Native denied',en:'Native denied'}};\n" > src/lib/modules/menu-denied/navigation.ts
+          printf "export const boNavigation={path:'/settings',resource:'settings',action:'list',probe:'/apibo/settings',label:{fr:'Paramètres',en:'Settings'}};\n" > src/lib/modules/settings/navigation.ts
+          cp tests/fixtures/menus-browser.fixture src/routes/menus-browser.e2e.ts
+          rm -rf .symmenus-ci
+      - run: npm ci
+      - run: npm run check
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test src/routes/menus-browser.e2e.ts

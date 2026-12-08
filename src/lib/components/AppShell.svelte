@@ -1,10 +1,12 @@
 <script lang="ts">
-	import { onMount, setContext, type Snippet } from 'svelte';
+	import { onMount, setContext, type Component, type Snippet } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import type { Path } from '$app/types';
 	import { uiLanguage } from '../api/locales';
+	import { menuLocale } from '../menu-locale';
+	import { maintenanceState } from '../api/maintenance';
 	import { boApi, currentBo, logoutBo, type BoIdentity } from '../api/session';
 	import {
 		availableBoNavigation,
@@ -25,7 +27,21 @@
 	} from '../theme/bo-theme';
 
 	let { children }: { children: Snippet } = $props();
+	// Exact native glob: the skeleton builds before the optional module is assembled.
+	const MenuOutlet = import.meta.glob<
+		Component<{
+			locale: string;
+			placement: string;
+			actorId: number;
+			revision: number;
+			allowedPaths: readonly string[];
+			fallback?: Snippet;
+		}>
+	>('../modules/menus/AuthenticatedMenuOutlet.svelte', { eager: true, import: 'default' })[
+		'../modules/menus/AuthenticatedMenuOutlet.svelte'
+	];
 	let identity = $state<BoIdentity | null>(null);
+	let menuRevision = $state(0);
 	let modules = $state<BoNavigationItem[]>([]);
 	let alerts = $state<BoSystemAlert[]>([]);
 	let modulesPending = $state(true);
@@ -39,6 +55,12 @@
 			? 'fr'
 			: 'en'
 	);
+	const allowedPaths = $derived(modules.map((module) => module.path));
+	const recoveryPaths = new Set(['/settings', '/menus']);
+	const recoveryModules = $derived(modules.filter((module) => recoveryPaths.has(module.path)));
+	const remainingModules = $derived(modules.filter((module) => !recoveryPaths.has(module.path)));
+	const editorialLocale = $derived(menuLocale($uiLanguage ?? language));
+	const configuredMenusEnabled = $derived($maintenanceState !== 'functional');
 	const copy = {
 		fr: {
 			dashboard: 'Tableau de bord',
@@ -128,6 +150,7 @@
 			void availableBoNavigation(declaredBoNavigation(), (path) => boApi(path)).then((allowed) => {
 				if (!mounted || !identity || revision !== navigationRevision) return;
 				modules = allowed;
+				menuRevision += 1;
 				modulesPending = false;
 				refreshAlerts();
 			});
@@ -145,6 +168,7 @@
 				const allowed = await availableBoNavigation(declaredBoNavigation(), (path) => boApi(path));
 				if (!mounted || revision !== navigationRevision) return;
 				modules = allowed;
+				menuRevision += 1;
 				modulesPending = false;
 				refreshAlerts();
 			})
@@ -195,10 +219,22 @@
 				>
 					{t.dashboard}
 				</a>
-				{#if modules.length > 0}
+				{#each recoveryModules as module (module.path)}
+					<a
+						class:active={active(module.path)}
+						aria-current={active(module.path) ? 'page' : undefined}
+						href={resolve(module.path.slice(1) as Path)}
+					>
+						{module.label[language]}
+					</a>
+				{/each}
+			</nav>
+			{#snippet nativeModules()}
+				<nav class="bo-nav" aria-label={t.modules}>
+				{#if remainingModules.length > 0}
 					<div class="bo-nav-section">
 						<span>{t.modules}</span>
-						{#each modules as module (module.path)}
+						{#each remainingModules as module (module.path)}
 							<a
 								class:active={active(module.path)}
 								aria-current={active(module.path) ? 'page' : undefined}
@@ -211,7 +247,22 @@
 				{:else if modulesPending}
 					<p class="bo-nav-loading" role="status">{t.loading}</p>
 				{/if}
-			</nav>
+				</nav>
+			{/snippet}
+			{#if MenuOutlet && configuredMenusEnabled && !modulesPending}
+				<div class="bo-nav">
+					<MenuOutlet
+						locale={editorialLocale}
+						placement="shell.sidebar"
+						actorId={identity.id}
+						revision={menuRevision}
+						{allowedPaths}
+						fallback={nativeModules}
+					/>
+				</div>
+			{:else}
+				{@render nativeModules()}
+			{/if}
 		</aside>
 		<div class="bo-main">
 			<header class="bo-topbar">
@@ -244,6 +295,15 @@
 						{/if}
 					{/if}
 				</div>
+				{#if MenuOutlet && configuredMenusEnabled && !modulesPending}
+					<MenuOutlet
+						locale={editorialLocale}
+						placement="shell.topbar"
+						actorId={identity.id}
+						revision={menuRevision}
+						{allowedPaths}
+					/>
+				{/if}
 				<div class="bo-account">
 					<span>{t.administrator} #{identity.id}</span>
 					<button
