@@ -52,10 +52,12 @@ test('native administration exposes fixed scopes and keeps language independent'
     {scope:'app',key:'shell.footer',labelKey:'bo.menus.slots.footer',toggleable:true}];
   await page.route('**/apibo/menus/native?*',r=>r.fulfill({json:{data:{placements,routes:[],blocks:[],boReferences:['native.menu-allowed','native.menus','native.settings'],canEdit:true,canToggle:true}}}));
   await page.route('**/apibo/menus/languages?*',r=>r.fulfill({json:{data:[{iso_code:'en',name:'English'},{iso_code:'fr',name:'Français'}]}}));
+  const editorialId='b'.repeat(32);
+  await page.route('**/apibo/contents?*',r=>r.fulfill({json:{data:[{id:editorialId,kind:'page',content_key:null,titles:{en:'Editorial title',fr:'Titre éditorial'}}]}}));
   let saved=false;
   await page.route('**/apibo/menus/native/*/*?*',r=>{
     const url=new URL(r.request().url()), parts=url.pathname.split('/'), scope=parts.at(-2),key=parts.at(-1);
-    const detail={scope,key,enabled:scope==='bo',toggleable:scope==='app',generation:0,placementGeneration:0,legacyTopbar:false,items:[]};
+    const detail={scope,key,enabled:scope==='bo',toggleable:scope==='app',generation:0,placementGeneration:0,legacyTopbar:false,items:scope==='app'?[{id:1,parent:null,position:0,kind:'page',target:editorialId,labels:{}}]:[]};
     if(r.request().method()==='PUT'){
       const payload=r.request().postDataJSON();expect(scope).toBe('app');expect(payload.enabled).toBe(true);
       expect(payload.generation).toBe(0);expect(payload.placementGeneration).toBe(0);saved=true;
@@ -71,6 +73,7 @@ test('native administration exposes fixed scopes and keeps language independent'
   await expect(main.getByText('Native denied',{exact:true})).toHaveCount(0);
   await expect(main.locator('.language-bar')).toBeVisible();
   await main.getByRole('button',{name:'App',exact:true}).click();
+  await expect(main.getByText(/^(Editorial title|Titre éditorial)$/)).toBeVisible();
   await expect(main.getByRole('checkbox')).not.toBeChecked();
   await main.getByRole('checkbox').check();
   await expect(main.getByRole('button',{name:'BO',exact:true})).toBeDisabled();
