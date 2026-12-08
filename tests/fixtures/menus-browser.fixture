@@ -50,7 +50,7 @@ test('native administration exposes fixed scopes and keeps language independent'
   const placements=[{scope:'bo',key:'shell.sidebar',labelKey:'bo.menus.slots.sidebar',toggleable:false},
     {scope:'app',key:'shell.main',labelKey:'bo.menus.slots.main',toggleable:true},
     {scope:'app',key:'shell.footer',labelKey:'bo.menus.slots.footer',toggleable:true}];
-  await page.route('**/apibo/menus/native?*',r=>r.fulfill({json:{data:{placements,routes:[],blocks:[],boReferences:['native.menu-allowed','native.menus','native.settings'],canEdit:true,canToggle:true}}}));
+  await page.route('**/apibo/menus/native?*',r=>r.fulfill({json:{data:{placements,routes:[],blocks:[],boReferences:['native.menu-allowed','native.menus','native.settings'],canEdit:true,canToggle:true,multilingual:true}}}));
   await page.route('**/apibo/menus/languages?*',r=>r.fulfill({json:{data:[{iso_code:'en',name:'English'},{iso_code:'fr',name:'Français'}]}}));
   const editorialId='b'.repeat(32);
   await page.route('**/apibo/contents?*',r=>r.fulfill({json:{data:[{id:editorialId,kind:'page',content_key:null,titles:{en:'Editorial title',fr:'Titre éditorial'}}]}}));
@@ -115,4 +115,85 @@ test('editorial selector saves only membership and rejects stale changes',async(
   await expect(checks.nth(0)).not.toBeChecked();
   await selector.getByRole('button',{name:/Recharger la version enregistrée|Reload saved version/}).click();
   await expect(checks.nth(0)).toBeChecked();
+});
+
+test('native editor hides the language bar in monolingual mode and restricts drag destinations',async({page})=>{
+  await mockSession(page);
+  await page.route('**/apibo/menus/native?*',r=>r.fulfill({json:{data:{
+    placements:[{scope:'bo',key:'shell.sidebar',labelKey:'bo.menus.slots.sidebar',toggleable:false}],
+    routes:[],blocks:[],boReferences:['native.menu-allowed','native.menus','native.settings'],canEdit:true,canToggle:true,multilingual:false
+  }}}));
+  await page.route('**/apibo/menus/languages?*',r=>r.fulfill({json:{data:[
+    {iso_code:'en',name:'English',primary:false,active:false,pre_open:true},
+    {iso_code:'fr',name:'Français',primary:true,active:true,pre_open:false}
+  ]}}));
+  const items=[
+    {id:1,parent:null,position:0,kind:'group',target:null,labels:{fr:'Groupe CT',en:'Wrong language'}},
+    {id:2,parent:null,position:1,kind:'route',target:'native.menu-allowed',labels:{}},
+    {id:3,parent:null,position:2,kind:'route',target:'native.menus',labels:{}}
+  ];
+  let written=false;
+  await page.route('**/apibo/menus/native/bo/shell.sidebar?*',r=>{
+    const detail={scope:'bo',key:'shell.sidebar',enabled:true,toggleable:false,generation:0,placementGeneration:0,legacyTopbar:false,items};
+    if(r.request().method()==='PUT'){
+      const payload=r.request().postDataJSON();
+      expect(payload.items.find((item:{id:number})=>item.id===2).parent).toBe(1);
+      expect(payload.items.find((item:{id:number})=>item.id===1).labels.fr).toBe('Groupe CT');
+      written=true;
+      return r.fulfill({json:{data:{...detail,...payload,generation:1,placementGeneration:1}}});
+    }
+    return r.fulfill({json:{data:detail}});
+  });
+  await page.goto('/menus');
+  const main=page.locator('.bo-content');
+  const group=main.locator('.tree-row').filter({has:main.getByText('Groupe CT',{exact:true})});
+  const route=main.locator('.tree-row').filter({has:main.getByText('Native allowed',{exact:true})});
+  await expect(group).toBeVisible();
+  await expect(main.locator('.language-bar')).toHaveCount(0);
+  await expect(group.locator('select')).toHaveCount(0);
+  await expect(route.locator('select option')).toHaveCount(2);
+  await expect(route.locator('select option').nth(1)).toContainText('Groupe CT');
+  await expect(main.getByRole('button',{name:/^(Monter|Descendre|Move up|Move down)$/})).toHaveCount(0);
+  const positions=await main.evaluate(el=>({entry:el.querySelector('.entry')!.getBoundingClientRect().top,tree:el.querySelector('.tree-row')!.getBoundingClientRect().top}));
+  expect(positions.entry).toBeLessThan(positions.tree);
+  const handle=route.locator('.drag-handle');
+  const target=group.getByRole('button',{name:/Dans cette entrée : Groupe CT|Inside this entry : Groupe CT/});
+  await handle.hover();
+  await page.mouse.down();
+  const box=await handle.boundingBox();
+  if(!box)throw new Error('Drag handle unavailable');
+  await page.mouse.move(box.x+box.width/2+12,box.y+box.height/2,{steps:5});
+  await expect(target).toBeVisible();
+  await target.hover();
+  await target.hover();
+  await page.mouse.up();
+  await expect(route.locator('select')).toHaveValue('1');
+  await main.getByRole('button',{name:/Enregistrer l’arborescence|Save tree/}).click();
+  await expect.poll(()=>written).toBe(true);
+});
+test('sidebar group starts collapsed and stays open on its active child',async({page})=>{
+  await mockSession(page);
+  await page.route('**/apibo/menus/runtime/**',r=>r.fulfill({json:{data:{configured:true,items:[
+    {id:1,parent:null,kind:'group',label:'Qualification group',labelKey:null,href:null,block:[]},
+    {...node(2,'Menus','/menus'),parent:1,nativeKey:'native.menus'}
+  ]}}}));
+  await page.route('**/apibo/menus/native?*',r=>r.fulfill({json:{data:{placements:[],routes:[],blocks:[],boReferences:[],canEdit:false,canToggle:false,multilingual:false}}}));
+  await page.route('**/apibo/menus/languages?*',r=>r.fulfill({json:{data:[]}}));
+  await page.goto('/dashboard');
+  const sidebar=page.locator('.bo-sidebar');
+  const group=sidebar.getByRole('button',{name:'Qualification group'});
+  await expect(group).toHaveAttribute('aria-expanded','false');
+  await expect(sidebar.getByRole('link',{name:'Menus',exact:true})).toHaveCount(0);
+  await group.click();
+  await expect(group).toHaveAttribute('aria-expanded','true');
+  await group.click();
+  await expect(group).toHaveAttribute('aria-expanded','false');
+  await group.click();
+  await sidebar.getByRole('link',{name:'Menus',exact:true}).click();
+  await expect(page).toHaveURL(/\/menus\/?$/);
+  await expect(group).toHaveAttribute('aria-expanded','true');
+  await expect(group).toHaveAttribute('aria-disabled','true');
+  await expect(sidebar.getByRole('link',{name:'Menus',exact:true})).toHaveAttribute('aria-current','page');
+  await page.reload();
+  await expect(group).toHaveAttribute('aria-expanded','true');
 });
