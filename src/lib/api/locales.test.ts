@@ -13,6 +13,12 @@ describe('localizedApiPath', () => {
 		setTranslationLanguage('de');
 		expect(localizedApiPath('/apibo/admins')).toContain('translation_lang=de');
 	});
+	it('supports four-letter catalogue codes without changing UI language', () => {
+		setTranslationLanguage('ABCD');
+		expect(localizedApiPath('/apibo/test')).toBe('/apibo/test?ui_lang=fr&translation_lang=abcd');
+		setTranslationLanguage('abcde');
+		expect(localizedApiPath('/apibo/test')).toBe('/apibo/test?ui_lang=fr&translation_lang=fr');
+	});
 	it('preserves explicit query values and fragments', () => {
 		expect(localizedApiPath('/apibo/test?ui_lang=it&page=2#section')).toBe(
 			'/apibo/test?ui_lang=it&page=2&translation_lang=fr#section'
