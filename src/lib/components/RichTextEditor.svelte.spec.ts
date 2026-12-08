@@ -39,7 +39,10 @@ describe('editorial DOM boundary', () => {
 		root.append(link);
 		link.textContent = 'Link';
 		for (const code of [...Array.from({ length: 33 }, (_, index) => index), 127, 92]) {
-			link.setAttribute('data-editorial-href', 'https://example.com/a' + String.fromCharCode(code) + 'b');
+			link.setAttribute(
+				'data-editorial-href',
+				'https://example.com/a' + String.fromCharCode(code) + 'b'
+			);
 			expect(editorToSource(root)).toBeNull();
 		}
 		link.setAttribute('data-editorial-href', 'https://example.com/a%20b');
