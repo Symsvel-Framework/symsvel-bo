@@ -33,6 +33,18 @@ describe('editorial DOM boundary', () => {
 			expect(sourceToEditor(document, html)).toBeNull();
 		}
 	});
+	it('rejects every forbidden URL character without relying on URL normalization', () => {
+		const root = document.createElement('div');
+		const link = document.createElement('a');
+		root.append(link);
+		link.textContent = 'Link';
+		for (const code of [...Array.from({ length: 33 }, (_, index) => index), 127, 92]) {
+			link.setAttribute('data-editorial-href', 'https://example.com/a' + String.fromCharCode(code) + 'b');
+			expect(editorToSource(root)).toBeNull();
+		}
+		link.setAttribute('data-editorial-href', 'https://example.com/a%20b');
+		expect(editorToSource(root)).toContain('href="https://example.com/a%20b"');
+	});
 	it('formats a selected inline range without executing a browser command', () => {
 		const root = document.createElement('div');
 		expect(replaceEditorContent(root, '<p>Hello world</p>')).toBe(true);

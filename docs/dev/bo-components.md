@@ -572,3 +572,5 @@ EN: host BO primitive independent of modules, available at `components/RichTextE
 
 <RichTextEditor source={body} onChange={(value) => (body = value)} />
 ```
+
+FR : les commandes de la barre d'outils ont une clé stable par balise. Le contrôle des liens refuse explicitement les codes ASCII 0 à 32, DEL (127) et la barre oblique inverse (92), avant toute normalisation URL ; le test couvre chaque code interdit et conserve les espaces encodés. EN: toolbar commands have stable tag keys. Link validation explicitly rejects ASCII codes 0 through 32, DEL (127) and backslash (92) before URL normalization; tests cover every forbidden code and preserve encoded spaces.

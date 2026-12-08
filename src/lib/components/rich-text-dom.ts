@@ -22,7 +22,11 @@ const tags = new Set([
 ]);
 const blockTags = new Set(['p', 'ul', 'ol', 'li', 'blockquote', 'h2', 'h3', 'h4', 'pre', 'hr']);
 function validHref(value: string): boolean {
-	if (/[\x00-\x20\x7f\\]/.test(value)) return false;
+	// Reject ASCII control characters, spaces, DEL and backslashes before URL parsing.
+	for (let index = 0; index < value.length; index++) {
+		const code = value.charCodeAt(index);
+		if (code <= 32 || code === 127 || code === 92) return false;
+	}
 	if (/^mailto:/i.test(value)) return value.length > 7 && !/%0[ad]/i.test(value);
 	if (!/^https?:\/\//i.test(value)) return false;
 	try {

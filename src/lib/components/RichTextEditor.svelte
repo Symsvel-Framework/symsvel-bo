@@ -61,7 +61,7 @@
 	</div>
 	{#if visual}
 		<div class="actions" role="group" aria-label={t.toolbar}>
-			{#each formats as [tag, key]}
+			{#each formats as [tag, key] (tag)}
 				<Button
 					variant="secondary"
 					{disabled}
