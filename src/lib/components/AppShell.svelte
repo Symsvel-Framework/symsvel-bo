@@ -35,7 +35,7 @@
 			actorId: number;
 			revision: number;
 			allowedPaths: readonly string[];
-			nativeEntries?: readonly {path:string;label:string}[];
+			nativeEntries?: readonly { path: string; label: string }[];
 			fallback?: Snippet;
 		}>
 	>('../modules/menus/AuthenticatedMenuOutlet.svelte', { eager: true, import: 'default' })[
@@ -57,7 +57,9 @@
 			: 'en'
 	);
 	const allowedPaths = $derived(modules.map((module) => module.path));
-	const nativeEntries = $derived(modules.map(module=>({path:module.path,label:module.label[language]})));
+	const nativeEntries = $derived(
+		modules.map((module) => ({ path: module.path, label: module.label[language] }))
+	);
 	const editorialLocale = $derived(menuLocale($uiLanguage ?? language));
 	const configuredMenusEnabled = $derived($maintenanceState !== 'functional');
 	const copy = {

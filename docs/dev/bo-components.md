@@ -540,7 +540,6 @@ EN: `components/AdminLanguageBar.svelte` extracts the existing Languages HP bann
 
 FR : le transport de locale BO accepte les codes de base de 2 à 4 lettres, conformément au catalogue Languages. Les suffixes régionaux restent acceptés selon le contrat existant ; la disponibilité d'une langue est validée par le module propriétaire. EN: BO locale transport accepts 2–4-letter base codes, matching the Languages catalogue. Existing regional suffix support is unchanged; the owning module validates language availability.
 
-
 ## Sidebar native et Menus / Native sidebar and Menus
 
 FR : le shell utilise les déclarations `navigation.ts` réellement assemblées, puis leurs sondes API ACL. Il transmet à l'outlet Menus les chemins autorisés et les libellés natifs, sans créer un autre catalogue. Dashboard, compte, alertes, documentation, déconnexion et maintenance restent gérés par l'hôte. Settings et Menus font partie des entrées repositionnables comme les autres modules ; la navigation native complète reste le secours quand Menus est absent, non configuré, indisponible ou que la maintenance fonctionnelle est active. Aucun menu configurable dans la topbar BO. Les modules nouvellement autorisés ne doivent pas disparaître quand une composition existe. La CI assemble la version Menus correspondante et vérifie l'absence de doublons et de liens refusés. Ne pas promouvoir cette modification sans le composant Menus qualifié.
