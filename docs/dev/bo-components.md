@@ -558,7 +558,6 @@ FR : qualification UX Menus post-CT : le navigateur vérifie la poignée de glis
 
 FR : le test Chromium de drag & drop utilise les événements de souris sur les lignes elles-mêmes, vérifie le repère sans décalage de géométrie, l'insertion au centre d'un groupe, le déplacement d'un séparateur et l'ordre des racines soumis à l'API. EN: Chromium drag-and-drop qualification uses mouse gestures on actual rows, verifies the geometry-stable preview, insertion into a group, separator relocation and the root ordering sent to the API.
 
-
 ### RichTextEditor
 
 FR : primitive BO hôte, indépendante des modules, disponible sous `components/RichTextEditor.svelte`. Props : `source: string`, `onChange: (value: string) => void`, `disabled?: boolean`, `label?: string`, `editorId?: string`, `language?: string|null`, `onFocus?: () => void`. Le consommateur conserve la valeur et décide de sa sauvegarde. Sans langue d'interface fournie, le store natif est utilisé ; clés `bo.system.richText.*`, fallback EN. L'ID est unique par instance par défaut. Barre d'outils, mode visuel et mode source intégrés. Le DOM éditable n'active ni liens ni ressources externes ; le collage est en texte simple, le sous-ensemble HTML et les sélections sont contrôlés, et le mode visuel refuse les sources incompatibles ou de plus de 20 000 octets. Le mode source est du texte inerte (limite de saisie 20 000 caractères). Lecture seule : consultation des deux modes, aucune mutation. Le serveur du module doit toujours valider/assainir le HTML avant stockage ou diffusion ; ce composant n'accorde aucun droit ni accès aux fichiers. `RichTextSurface.svelte` et `rich-text-dom.ts` sont internes. Aucun upload, document, API ou logique Contents dans la primitive.
@@ -567,8 +566,9 @@ EN: host BO primitive independent of modules, available at `components/RichTextE
 
 ```svelte
 <script lang="ts">
-  import RichTextEditor from '../../../../components/RichTextEditor.svelte';
-  let body = $state('');
+	import RichTextEditor from '../../../../components/RichTextEditor.svelte';
+	let body = $state('');
 </script>
-<RichTextEditor source={body} onChange={value => body = value} />
+
+<RichTextEditor source={body} onChange={(value) => (body = value)} />
 ```
