@@ -1,6 +1,6 @@
 import { get, writable } from 'svelte/store';
 
-const languagePattern = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i;
+const languagePattern = /^[a-z]{2,4}(?:-[a-z0-9]{2,8})*$/i;
 
 export function normalizeLanguage(value: string | null | undefined): string | null {
 	const normalized = value?.trim().replace(/_/g, '-');
