@@ -146,8 +146,8 @@ test('native editor hides the language bar in monolingual mode and restricts dra
   });
   await page.goto('/menus');
   const main=page.locator('.bo-content');
-  const group=main.locator('.tree-row').filter({has:main.getByText('Groupe CT',{exact:true})});
-  const route=main.locator('.tree-row').filter({has:main.getByText('Native allowed',{exact:true})});
+  const group=main.locator('.tree-row').filter({has:page.locator('strong').filter({hasText:/^Groupe CT$/})});
+  const route=main.locator('.tree-row').filter({has:page.locator('strong').filter({hasText:/^Native allowed$/})});
   await expect(group).toBeVisible();
   await expect(main.locator('.language-bar')).toHaveCount(0);
   await expect(group.locator('select')).toHaveCount(0);
