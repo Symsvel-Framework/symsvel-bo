@@ -104,3 +104,5 @@ EN: an explicit true maintenance flag without a recognized mode yields `active`,
 FR : `minimatch` est verrouillé en 11.0.10 (GHSA-3924-r96c-gp9w) via `npm update minimatch --package-lock-only --ignore-scripts --no-audit --no-fund`. La CI conserve `npm ci` et `npm audit --audit-level=low`, suivis des contrôles habituels. Aucun changement de contrainte de dépendance directe.
 
 EN: `minimatch` is locked to 11.0.10 (GHSA-3924-r96c-gp9w) using the targeted npm lock update above. CI retains `npm ci`, `npm audit --audit-level=low` and the existing checks. No direct dependency constraint change.
+
+FR : pour la promotion stable éditoriale, les qualifications navigateur Documents et Menus utilisent les commits dev validés `04b7cd4d` et `a34fc67b`. Une branche de promotion déclenche la CI malgré le dernier commit de formatage `[skip ci]` de dev. EN: stable editorial promotion uses qualified Documents and Menus dev commits `04b7cd4d` and `a34fc67b` for browser qualification. A promotion branch triggers CI despite the last dev formatting commit carrying `[skip ci]`.

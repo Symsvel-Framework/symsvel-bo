@@ -83,7 +83,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Symsvel-Framework/symsvel-module-documents
-          ref: a78ec88b741b8940d37e3fbbe1b3f8677218370d
+          ref: 04b7cd4d0d403fe31139994276881e26df083bf0
           path: .symdocuments-ci
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -125,7 +125,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Symsvel-Framework/symsvel-module-menus
-          ref: 7f6627703e0a676e47f4925f97a112d07b7521b9
+          ref: a34fc67b7285a4be431bf85022358fea745d1582
           path: .symmenus-ci
           persist-credentials: false
       - uses: actions/setup-node@v4
