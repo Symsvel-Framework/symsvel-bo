@@ -14,7 +14,8 @@ describe('BO developer guide matches public component contracts', () => {
 			'Dropdown',
 			'Modal',
 			'DataTable',
-			'Pagination'
+			'Pagination',
+			'RichTextEditor'
 		]) {
 			expect(guide).toContain('### ' + name);
 		}

@@ -49,6 +49,8 @@ d'une option visuelle.
 
 | **AdminLanguageBar** | `components/AdminLanguageBar.svelte` | Contexte des langues d'interface et de traduction |
 
+| **RichTextEditor** | `components/RichTextEditor.svelte` | Éditeur HTML visuel/source, contrôlé et réutilisable |
+
 `AppShell.svelte` est un composant **interne au BO hôte**, pas une primitive
 à importer dans les modules. Il n'existe pas encore de composant public
 `Badge`, `Tabs` ou `Accordion` : ne pas documenter de props fictives.
@@ -555,3 +557,20 @@ FR : le test d'administration contrôle également le titre éditorial issu du c
 FR : qualification UX Menus post-CT : le navigateur vérifie la poignée de glisser-déposer, les groupes racine sans parent, les options de parent limitées aux groupes, la langue principale en mode monolingue malgré une langue en préouverture et l'ouverture forcée des groupes de sidebar contenant la route active. EN: post-CT Menus UX qualification covers native drag handles, root-only groups, group-only parent options, primary-language editing when multilingual is disabled despite a pre-open language, and sidebar groups kept open for the active route.
 
 FR : le test Chromium de drag & drop utilise les événements de souris sur les lignes elles-mêmes, vérifie le repère sans décalage de géométrie, l'insertion au centre d'un groupe, le déplacement d'un séparateur et l'ordre des racines soumis à l'API. EN: Chromium drag-and-drop qualification uses mouse gestures on actual rows, verifies the geometry-stable preview, insertion into a group, separator relocation and the root ordering sent to the API.
+
+### RichTextEditor
+
+FR : primitive BO hôte, indépendante des modules, disponible sous `components/RichTextEditor.svelte`. Props : `source: string`, `onChange: (value: string) => void`, `disabled?: boolean`, `label?: string`, `editorId?: string`, `language?: string|null`, `onFocus?: () => void`. Le consommateur conserve la valeur et décide de sa sauvegarde. Sans langue d'interface fournie, le store natif est utilisé ; clés `bo.system.richText.*`, fallback EN. L'ID est unique par instance par défaut. Barre d'outils, mode visuel et mode source intégrés. Le DOM éditable n'active ni liens ni ressources externes ; le collage est en texte simple, le sous-ensemble HTML et les sélections sont contrôlés, et le mode visuel refuse les sources incompatibles ou de plus de 20 000 octets. Le mode source est du texte inerte (limite de saisie 20 000 caractères). Lecture seule : consultation des deux modes, aucune mutation. Le serveur du module doit toujours valider/assainir le HTML avant stockage ou diffusion ; ce composant n'accorde aucun droit ni accès aux fichiers. `RichTextSurface.svelte` et `rich-text-dom.ts` sont internes. Aucun upload, document, API ou logique Contents dans la primitive.
+
+EN: host BO primitive independent of modules, available at `components/RichTextEditor.svelte`. Props: `source: string`, `onChange: (value: string) => void`, `disabled?: boolean`, `label?: string`, `editorId?: string`, `language?: string|null`, `onFocus?: () => void`. Consumers own the value and persistence. Default interface language comes from the native store; `bo.system.richText.*` keys with EN fallback. Default IDs are unique per instance. Integrated toolbar, visual and HTML source modes. Live editor DOM does not activate links or external resources; paste is plain text, markup and selections are restricted, and visual mode rejects incompatible sources or more than 20,000 bytes. Source mode is inert text (20,000-character input limit). Read-only mode permits inspection in either view but no mutation. The module server must validate/sanitize HTML before persistence or delivery; this primitive grants no permissions or file access. RichTextSurface and rich-text-dom are internal. No upload, document, API or Contents logic.
+
+```svelte
+<script lang="ts">
+	import RichTextEditor from '../../../../components/RichTextEditor.svelte';
+	let body = $state('');
+</script>
+
+<RichTextEditor source={body} onChange={(value) => (body = value)} />
+```
+
+FR : les commandes de la barre d'outils ont une clé stable par balise. Le contrôle des liens refuse explicitement les codes ASCII 0 à 32, DEL (127) et la barre oblique inverse (92), avant toute normalisation URL ; le test couvre chaque code interdit et conserve les espaces encodés. EN: toolbar commands have stable tag keys. Link validation explicitly rejects ASCII codes 0 through 32, DEL (127) and backslash (92) before URL normalization; tests cover every forbidden code and preserve encoded spaces.
