@@ -575,7 +575,6 @@ EN: host BO primitive independent of modules, available at `components/RichTextE
 
 FR : les commandes de la barre d'outils ont une clé stable par balise. Le contrôle des liens refuse explicitement les codes ASCII 0 à 32, DEL (127) et la barre oblique inverse (92), avant toute normalisation URL ; le test couvre chaque code interdit et conserve les espaces encodés. EN: toolbar commands have stable tag keys. Link validation explicitly rejects ASCII codes 0 through 32, DEL (127) and backslash (92) before URL normalization; tests cover every forbidden code and preserve encoded spaces.
 
-
 ### Modal : variante Drawer / Drawer variant
 
 FR : `Modal.svelte` accepte `placement?: 'center' | 'right'`, par défaut `center` (contrat existant conservé). `right` ouvre le dialogue natif sur toute la hauteur à droite, avec corps défilant, largeur adaptée à l'écran, animation respectant la préférence de mouvement réduit, fermeture native et retour de focus du navigateur. Le consommateur contrôle `open` et `onClose`, charge ses propres données à l'ouverture et fournit le contenu. Aucun accès API dans le composant. Le libellé de fermeture utilise `bo.system.close` et les dictionnaires FR/EN avec fallback EN.
