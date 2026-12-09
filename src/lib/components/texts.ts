@@ -19,7 +19,8 @@ const copy = {
 		next: 'Page suivante',
 		last: 'Dernière page',
 		yes: 'Oui',
-		no: 'Non'
+		no: 'Non',
+		close: 'Fermer'
 	},
 	en: {
 		wait: 'Please wait…',
@@ -37,7 +38,8 @@ const copy = {
 		next: 'Next page',
 		last: 'Last page',
 		yes: 'Yes',
-		no: 'No'
+		no: 'No',
+		close: 'Close'
 	}
 };
 export function boComponentCopy(language: string | null | undefined) {

@@ -21,6 +21,7 @@ export default {
     "met": "Satisfait",
     "unmet": "Non satisfait"
   },
+  "close": "Fermer",
   "wait": "Patientez…",
   "loading": "Chargement…",
   "empty": "Aucun résultat",
