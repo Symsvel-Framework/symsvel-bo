@@ -21,6 +21,7 @@ export default {
     "met": "Met",
     "unmet": "Not met"
   },
+  "close": "Close",
   "wait": "Please wait…",
   "loading": "Loading…",
   "empty": "No results",
