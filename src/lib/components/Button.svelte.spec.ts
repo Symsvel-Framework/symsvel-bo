@@ -43,7 +43,6 @@ describe('Semantic BO button variants', () => {
 	});
 });
 
-
 describe('BO compact button density', () => {
 	it('keeps a usable minimum target without shrinking the inherited text', async () => {
 		render(Button, { children, variant: 'secondary' });
