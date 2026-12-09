@@ -88,9 +88,11 @@ a:hover {
 	border-radius: 9px;
 	background: #1e293b;
 	color: #fff;
-	padding: 12px 16px;
+	padding: 7px 12px;
+	min-height: 32px;
+	min-width: 24px;
 	font: inherit;
-	font-weight: 700;
+	font-weight: 650;
 	cursor: pointer;
 }
 .form button:disabled {
@@ -344,7 +346,9 @@ a:hover {
 .bo-button {
 	border: 0;
 	border-radius: 8px;
-	padding: 10px 14px;
+	padding: 6px 10px;
+	min-height: 32px;
+	min-width: 24px;
 	background: #1e293b;
 	color: white;
 	font: inherit;
@@ -509,6 +513,7 @@ a:hover {
 }
 .bo-data-table-scroll .bo-data-table-sort.bo-button {
 	padding: 4px 0;
+	min-height: 24px;
 	border: 0;
 	border-radius: 4px;
 	background: transparent;
@@ -522,7 +527,7 @@ a:hover {
 	color: var(--bo-primary);
 }
 .bo-data-table-scroll .bo-data-table-actions .bo-button {
-	padding: 7px 11px;
+	padding: 5px 9px;
 	border: 1px solid var(--bo-border);
 	background: var(--bo-surface);
 	color: var(--bo-text);
@@ -904,5 +909,16 @@ a {
 @media (prefers-reduced-motion: reduce) {
 	.bo-button {
 		transition: none;
+	}
+}
+
+/* Compact desktop actions; keep larger touch targets without reducing text size. */
+@media (pointer: coarse) {
+	.bo-button,
+	.form button,
+	.bo-data-table-scroll .bo-data-table-actions .bo-button,
+	.bo-data-table-scroll .bo-data-table-sort.bo-button {
+		min-height: 44px;
+		min-width: 44px;
 	}
 }
