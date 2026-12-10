@@ -102,8 +102,9 @@
 		onkeydown={triggerKeydown}
 	>
 		<span class="bo-dropdown__main">
-			{#if selected?.icon}<span aria-hidden="true" class="bo-dropdown__icon">{selected.icon}</span
-				>{/if}
+			{#if selected?.icon}<span aria-hidden="true" class="bo-dropdown__icon">
+					{selected.icon}
+				</span>{/if}
 			<span class="bo-dropdown__label">{selected?.label ?? placeholder}</span>
 		</span>
 		<span class="bo-dropdown__meta">
@@ -133,8 +134,9 @@
 					onclick={() => choose(option)}
 				>
 					<span class="bo-dropdown__main">
-						{#if option.icon}<span aria-hidden="true" class="bo-dropdown__icon">{option.icon}</span
-							>{/if}
+						{#if option.icon}<span aria-hidden="true" class="bo-dropdown__icon">
+								{option.icon}
+							</span>{/if}
 						<span class="bo-dropdown__label">{option.label}</span>
 					</span>
 					{#if option.code}<span class="bo-dropdown__code">{option.code}</span>{/if}

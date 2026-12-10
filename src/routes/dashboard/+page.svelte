@@ -59,9 +59,9 @@
 		{:else}
 			<div class="module-cards">
 				{#each modules as module (module.path)}
-					<a href={resolve(module.path.slice(1) as Path)} class="module-card"
-						>{module.label[language]}</a
-					>
+					<a href={resolve(module.path.slice(1) as Path)} class="module-card">
+						{module.label[language]}
+					</a>
 				{/each}
 			</div>
 		{/if}

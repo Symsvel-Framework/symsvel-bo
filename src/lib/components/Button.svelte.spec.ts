@@ -3,6 +3,7 @@ import { page } from 'vitest/browser';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import Button from './Button.svelte';
+import '../../app.css';
 
 const children = createRawSnippet(() => ({ render: () => 'Enregistrer' }));
 
@@ -39,5 +40,17 @@ describe('Semantic BO button variants', () => {
 		unmount();
 		render(Button, { children, loading: true, variant: 'success' });
 		await expect.element(page.getByRole('button')).toBeDisabled();
+	});
+});
+
+describe('BO compact button density', () => {
+	it('keeps a usable minimum target without shrinking the inherited text', async () => {
+		render(Button, { children, variant: 'secondary' });
+		await expect.element(page.getByRole('button', { name: 'Enregistrer' })).toBeVisible();
+		const button = document.querySelector<HTMLButtonElement>('.bo-button')!;
+		const style = getComputedStyle(button);
+		expect(parseFloat(style.minHeight)).toBeGreaterThanOrEqual(32);
+		expect(parseFloat(style.minWidth)).toBeGreaterThanOrEqual(24);
+		expect(parseFloat(style.paddingTop)).toBe(6);
 	});
 });

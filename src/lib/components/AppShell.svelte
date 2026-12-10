@@ -1,10 +1,12 @@
 <script lang="ts">
-	import { onMount, setContext, type Snippet } from 'svelte';
+	import { onMount, setContext, type Component, type Snippet } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import type { Path } from '$app/types';
 	import { uiLanguage } from '../api/locales';
+	import { menuLocale } from '../menu-locale';
+	import { maintenanceState } from '../api/maintenance';
 	import { boApi, currentBo, logoutBo, type BoIdentity } from '../api/session';
 	import {
 		availableBoNavigation,
@@ -25,7 +27,22 @@
 	} from '../theme/bo-theme';
 
 	let { children }: { children: Snippet } = $props();
+	// Exact native glob: the skeleton builds before the optional module is assembled.
+	const MenuOutlet = import.meta.glob<
+		Component<{
+			locale: string;
+			placement: string;
+			actorId: number;
+			revision: number;
+			allowedPaths: readonly string[];
+			nativeEntries?: readonly { path: string; label: string; key?: string }[];
+			fallback?: Snippet;
+		}>
+	>('../modules/menus/AuthenticatedMenuOutlet.svelte', { eager: true, import: 'default' })[
+		'../modules/menus/AuthenticatedMenuOutlet.svelte'
+	];
 	let identity = $state<BoIdentity | null>(null);
+	let menuRevision = $state(0);
 	let modules = $state<BoNavigationItem[]>([]);
 	let alerts = $state<BoSystemAlert[]>([]);
 	let modulesPending = $state(true);
@@ -39,6 +56,16 @@
 			? 'fr'
 			: 'en'
 	);
+	const allowedPaths = $derived(modules.map((module) => module.path));
+	const nativeEntries = $derived(
+		modules.map((module) => ({
+			path: module.path,
+			label: module.label[language],
+			key: module.action === 'list' ? 'native.' + module.resource : undefined
+		}))
+	);
+	const editorialLocale = $derived(menuLocale($uiLanguage ?? language));
+	const configuredMenusEnabled = $derived($maintenanceState !== 'functional');
 	const copy = {
 		fr: {
 			dashboard: 'Tableau de bord',
@@ -128,6 +155,7 @@
 			void availableBoNavigation(declaredBoNavigation(), (path) => boApi(path)).then((allowed) => {
 				if (!mounted || !identity || revision !== navigationRevision) return;
 				modules = allowed;
+				menuRevision += 1;
 				modulesPending = false;
 				refreshAlerts();
 			});
@@ -145,6 +173,7 @@
 				const allowed = await availableBoNavigation(declaredBoNavigation(), (path) => boApi(path));
 				if (!mounted || revision !== navigationRevision) return;
 				modules = allowed;
+				menuRevision += 1;
 				modulesPending = false;
 				refreshAlerts();
 			})
@@ -184,30 +213,53 @@
 {#if identity}
 	<div class="bo-shell">
 		<aside class="bo-sidebar">
-			<a class="bo-brand" href={resolve('/dashboard')}
-				><strong>{$brandName}</strong><span>BO</span></a
-			>
+			<a class="bo-brand" href={resolve('/dashboard')}>
+				<strong>{$brandName}</strong><span>BO</span>
+			</a>
 			<nav class="bo-nav" aria-label={t.navigation}>
 				<a
 					class:active={active('/dashboard')}
 					aria-current={active('/dashboard') ? 'page' : undefined}
-					href={resolve('/dashboard')}>{t.dashboard}</a
+					href={resolve('/dashboard')}
 				>
-				{#if modules.length > 0}
-					<div class="bo-nav-section">
-						<span>{t.modules}</span>
-						{#each modules as module (module.path)}
-							<a
-								class:active={active(module.path)}
-								aria-current={active(module.path) ? 'page' : undefined}
-								href={resolve(module.path.slice(1) as Path)}>{module.label[language]}</a
-							>
-						{/each}
-					</div>
-				{:else if modulesPending}
-					<p class="bo-nav-loading" role="status">{t.loading}</p>
-				{/if}
+					{t.dashboard}
+				</a>
 			</nav>
+			{#snippet nativeModules()}
+				<nav class="bo-nav" aria-label={t.modules}>
+					{#if modules.length > 0}
+						<div class="bo-nav-section">
+							<span>{t.modules}</span>
+							{#each modules as module (module.path)}
+								<a
+									class:active={active(module.path)}
+									aria-current={active(module.path) ? 'page' : undefined}
+									href={resolve(module.path.slice(1) as Path)}
+								>
+									{module.label[language]}
+								</a>
+							{/each}
+						</div>
+					{:else if modulesPending}
+						<p class="bo-nav-loading" role="status">{t.loading}</p>
+					{/if}
+				</nav>
+			{/snippet}
+			{#if MenuOutlet && configuredMenusEnabled && !modulesPending}
+				<div class="bo-nav">
+					<MenuOutlet
+						locale={editorialLocale}
+						placement="shell.sidebar"
+						actorId={identity.id}
+						revision={menuRevision}
+						{allowedPaths}
+						{nativeEntries}
+						fallback={nativeModules}
+					/>
+				</div>
+			{:else}
+				{@render nativeModules()}
+			{/if}
 		</aside>
 		<div class="bo-main">
 			<header class="bo-topbar">
@@ -231,8 +283,10 @@
 								{#each alerts as alert (alert.id)}
 									<a
 										href={resolve(alert.path.slice(1) as Path)}
-										onclick={() => (alertsOpen = false)}>{alert.message[language]}</a
+										onclick={() => (alertsOpen = false)}
 									>
+										{alert.message[language]}
+									</a>
 								{/each}
 							</div>
 						{/if}
@@ -248,21 +302,27 @@
 						onclick={() => {
 							menuOpen = !menuOpen;
 							alertsOpen = false;
-						}}>A</button
+						}}
 					>
+						A
+					</button>
 					{#if menuOpen}
 						<div class="bo-account-menu" aria-label={t.account}>
 							<strong>{t.administrator} #{identity.id}</strong>
 							<a
 								class="bo-profile-link"
 								href={resolve('/profile' as Path)}
-								onclick={() => (menuOpen = false)}>{t.profile}</a
+								onclick={() => (menuOpen = false)}
 							>
+								{t.profile}
+							</a>
 							<a
 								class="bo-profile-link"
 								href={resolve('/documentation' as Path)}
-								onclick={() => (menuOpen = false)}>{t.documentation}</a
+								onclick={() => (menuOpen = false)}
 							>
+								{t.documentation}
+							</a>
 							<div class="bo-theme-choice">
 								<span>{t.theme}</span>
 								<Dropdown

@@ -1,22 +1,25 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { uiLanguage } from '../api/locales';
+	import { boComponentCopy } from './texts';
 
 	let {
 		open,
 		title,
 		onClose,
+		placement = 'center',
 		children
 	}: {
 		open: boolean;
 		title: string;
 		onClose: () => void;
+		placement?: 'center' | 'right';
 		children: Snippet;
 	} = $props();
 
 	let dialog: HTMLDialogElement;
 	const titleId = $props.id();
-	const closeLabel = $derived($uiLanguage?.toLowerCase().startsWith('fr') ? 'Fermer' : 'Close');
+	const closeLabel = $derived(boComponentCopy($uiLanguage).close);
 
 	$effect(() => {
 		if (!dialog) return;
@@ -25,15 +28,22 @@
 	});
 </script>
 
-<dialog bind:this={dialog} aria-labelledby={titleId} onclose={onClose} oncancel={onClose}>
+<dialog
+	bind:this={dialog}
+	class:drawer={placement === 'right'}
+	aria-labelledby={titleId}
+	onclose={onClose}
+>
 	<header class="bo-modal-heading">
 		<h2 id={titleId}>{title}</h2>
 		<button
 			type="button"
 			class="bo-modal-close"
 			aria-label={closeLabel}
-			onclick={() => dialog.close()}>×</button
+			onclick={() => dialog.close()}
 		>
+			×
+		</button>
 	</header>
 	<div class="bo-modal-body">
 		{@render children()}
@@ -51,6 +61,39 @@
 		box-shadow: var(--bo-shadow);
 		background: var(--bo-surface);
 		color: inherit;
+	}
+	dialog.drawer {
+		width: min(540px, 100vw);
+		height: 100dvh;
+		max-height: 100dvh;
+		max-width: 100vw;
+		margin: 0 0 0 auto;
+		border-radius: 0;
+		box-sizing: border-box;
+	}
+	dialog.drawer[open] {
+		display: flex;
+		flex-direction: column;
+	}
+	dialog.drawer .bo-modal-heading {
+		flex-shrink: 0;
+	}
+	dialog.drawer .bo-modal-body {
+		flex: 1;
+		min-height: 0;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		dialog.drawer[open] {
+			animation: drawer-enter 160ms ease-out;
+		}
+		@keyframes drawer-enter {
+			from {
+				transform: translateX(100%);
+			}
+			to {
+				transform: translateX(0);
+			}
+		}
 	}
 	dialog::backdrop {
 		background: rgba(15, 23, 42, 0.54);

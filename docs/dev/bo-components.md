@@ -47,6 +47,10 @@ d'une option visuelle.
 | **DataTable**  | `components/DataTable.svelte`  | Tableau avec tri déclaré, filtres, actions et pagination |
 | **Pagination** | `components/Pagination.svelte` | Sélecteur 10/20/50/100 et navigation de pages            |
 
+| **AdminLanguageBar** | `components/AdminLanguageBar.svelte` | Contexte des langues d'interface et de traduction |
+
+| **RichTextEditor** | `components/RichTextEditor.svelte` | Éditeur HTML visuel/source, contrôlé et réutilisable |
+
 `AppShell.svelte` est un composant **interne au BO hôte**, pas une primitive
 à importer dans les modules. Il n'existe pas encore de composant public
 `Badge`, `Tabs` ou `Accordion` : ne pas documenter de props fictives.
@@ -529,3 +533,54 @@ Un guide reformaté doit rester conforme et passer en CI.
 ### PasswordFeedback
 
 Les formulaires de choix d'un nouveau mot de passe importent `passwordStrength` et `PasswordFeedback.svelte` depuis `lib/password/` (chemin relatif adapté à la profondeur du module). Le composant reçoit `{password}`, affiche cinq critères FR/EN rouges ou verts avec un symbole textuel, puis une jauge indicative accessible. Le résultat `valid` exige 12 points de code Unicode minimum, une majuscule, une minuscule, un chiffre et un signe de ponctuation ou symbole. Le plafond de 1024 octets UTF-8 et l'absence de NUL restent des garde-fous. Cette validation d'interface ne remplace jamais la politique Auth côté serveur. Les mots de passe existants ne sont pas soumis à ces critères lors de la connexion.
+
+## AdminLanguageBar : contexte linguistique / language context
+
+FR : `components/AdminLanguageBar.svelte` factorise le bandeau HP de Languages et réutilise le Dropdown et le Design System BO. Il s'emploie uniquement sur les écrans de données traduisibles. Props : `value: string` (langue de traduction sélectionnée), `languages: readonly { iso_code: string; name: string }[]`, `onChange: (value: string) => void`, `disabled?: boolean`. Le composant lit le store `uiLanguage` sans le modifier. Le parent contrôle la sélection, synchronise `setTranslationLanguage` avant tout appel API dépendant de la langue, et interdit la sélection pendant une édition non terminée. Aucun appel réseau dans le composant. Les textes sont déclarés dans `bo.system.languageBar.*`, avec fallback EN.
+
+EN: `components/AdminLanguageBar.svelte` extracts the existing Languages HP banner and reuses the native Dropdown and BO Design System. Mount it only on translatable data screens. Props: `value: string` (selected translation language), `languages: readonly { iso_code: string; name: string }[]`, `onChange: (value: string) => void`, `disabled?: boolean`. The component reads but does not mutate `uiLanguage`. The parent owns selection, synchronizes `setTranslationLanguage` before dependent API requests, and disables selection during unfinished edits. The component never performs network requests. Labels use `bo.system.languageBar.*` with EN fallback.
+
+FR : le transport de locale BO accepte les codes de base de 2 à 4 lettres, conformément au catalogue Languages. Les suffixes régionaux restent acceptés selon le contrat existant ; la disponibilité d'une langue est validée par le module propriétaire. EN: BO locale transport accepts 2–4-letter base codes, matching the Languages catalogue. Existing regional suffix support is unchanged; the owning module validates language availability.
+
+## Sidebar native et Menus / Native sidebar and Menus
+
+FR : le shell utilise les déclarations `navigation.ts` réellement assemblées, puis leurs sondes API ACL. Il transmet à l'outlet Menus les chemins autorisés et les libellés natifs, sans créer un autre catalogue. Dashboard, compte, alertes, documentation, déconnexion et maintenance restent gérés par l'hôte. Settings et Menus font partie des entrées repositionnables comme les autres modules ; la navigation native complète reste le secours quand Menus est absent, non configuré, indisponible ou que la maintenance fonctionnelle est active. Aucun menu configurable dans la topbar BO. Les modules nouvellement autorisés ne doivent pas disparaître quand une composition existe. La CI assemble la version Menus correspondante et vérifie l'absence de doublons et de liens refusés. Ne pas promouvoir cette modification sans le composant Menus qualifié.
+
+EN: the host discovers assembled navigation.ts declarations and checks their native ACL probes. It passes allowed paths and host-owned labels to Menus without introducing another catalogue. Dashboard, account, alerts, documentation, logout and maintenance remain host-owned. Settings and Menus are repositionable like other modules; the full native fallback remains when Menus is missing, unconfigured, unavailable or functional maintenance is active. No configurable BO topbar menu. Newly allowed modules remain visible with a configured composition. CI assembles the matching Menus revision and tests duplicate/denied links. Do not promote separately from the qualified Menus component.
+
+FR : les entrées natives sondées transportent également la clé symbolique `native.<resource>` pour les déclarations `list`. Menus résout cette clé vers le chemin réel de la déclaration BO ; aucun chemin reçu du serveur n'a priorité sur la déclaration locale. La qualification navigateur couvre une référence symbolique sans chemin fiable, une référence refusée et la déduplication. EN: probed native entries also carry the symbolic native.<resource> key for list declarations. Menus resolves that key to the actual local BO declaration; a server path cannot override the local declaration. Browser qualification covers a symbolic reference with an untrusted path, a denied reference and deduplication.
+
+FR : la qualification navigateur Menus assemble maintenant la page d'administration réelle et ContentMenuSelector, en plus de l'outlet. Elle vérifie les scopes disponibles, le bandeau natif, les entrées BO, l'activation App, la protection des modifications non enregistrées et les conflits de générations du sélecteur. Les routes de fixture sont strictement CI. EN: Menus browser qualification assembles the actual administration page and ContentMenuSelector in addition to the outlet. It covers available scopes, the native language banner, BO entries, App activation, unsaved edits and selector generation conflicts. Fixture routes are CI-only.
+
+FR : le test d'administration contrôle également le titre éditorial issu du catalogue Contents plutôt que l'identifiant brut. EN: the editor browser test also checks the editorial title from the Contents catalogue rather than its raw identifier.
+
+FR : qualification UX Menus post-CT : le navigateur vérifie la poignée de glisser-déposer, les groupes racine sans parent, les options de parent limitées aux groupes, la langue principale en mode monolingue malgré une langue en préouverture et l'ouverture forcée des groupes de sidebar contenant la route active. EN: post-CT Menus UX qualification covers native drag handles, root-only groups, group-only parent options, primary-language editing when multilingual is disabled despite a pre-open language, and sidebar groups kept open for the active route.
+
+FR : le test Chromium de drag & drop utilise les événements de souris sur les lignes elles-mêmes, vérifie le repère sans décalage de géométrie, l'insertion au centre d'un groupe, le déplacement d'un séparateur et l'ordre des racines soumis à l'API. EN: Chromium drag-and-drop qualification uses mouse gestures on actual rows, verifies the geometry-stable preview, insertion into a group, separator relocation and the root ordering sent to the API.
+
+### RichTextEditor
+
+FR : primitive BO hôte, indépendante des modules, disponible sous `components/RichTextEditor.svelte`. Props : `source: string`, `onChange: (value: string) => void`, `disabled?: boolean`, `label?: string`, `editorId?: string`, `language?: string|null`, `onFocus?: () => void`. Le consommateur conserve la valeur et décide de sa sauvegarde. Sans langue d'interface fournie, le store natif est utilisé ; clés `bo.system.richText.*`, fallback EN. L'ID est unique par instance par défaut. Barre d'outils, mode visuel et mode source intégrés. Le DOM éditable n'active ni liens ni ressources externes ; le collage est en texte simple, le sous-ensemble HTML et les sélections sont contrôlés, et le mode visuel refuse les sources incompatibles ou de plus de 20 000 octets. Le mode source est du texte inerte (limite de saisie 20 000 caractères). Lecture seule : consultation des deux modes, aucune mutation. Le serveur du module doit toujours valider/assainir le HTML avant stockage ou diffusion ; ce composant n'accorde aucun droit ni accès aux fichiers. `RichTextSurface.svelte` et `rich-text-dom.ts` sont internes. Aucun upload, document, API ou logique Contents dans la primitive.
+
+EN: host BO primitive independent of modules, available at `components/RichTextEditor.svelte`. Props: `source: string`, `onChange: (value: string) => void`, `disabled?: boolean`, `label?: string`, `editorId?: string`, `language?: string|null`, `onFocus?: () => void`. Consumers own the value and persistence. Default interface language comes from the native store; `bo.system.richText.*` keys with EN fallback. Default IDs are unique per instance. Integrated toolbar, visual and HTML source modes. Live editor DOM does not activate links or external resources; paste is plain text, markup and selections are restricted, and visual mode rejects incompatible sources or more than 20,000 bytes. Source mode is inert text (20,000-character input limit). Read-only mode permits inspection in either view but no mutation. The module server must validate/sanitize HTML before persistence or delivery; this primitive grants no permissions or file access. RichTextSurface and rich-text-dom are internal. No upload, document, API or Contents logic.
+
+```svelte
+<script lang="ts">
+	import RichTextEditor from '../../../../components/RichTextEditor.svelte';
+	let body = $state('');
+</script>
+
+<RichTextEditor source={body} onChange={(value) => (body = value)} />
+```
+
+FR : les commandes de la barre d'outils ont une clé stable par balise. Le contrôle des liens refuse explicitement les codes ASCII 0 à 32, DEL (127) et la barre oblique inverse (92), avant toute normalisation URL ; le test couvre chaque code interdit et conserve les espaces encodés. EN: toolbar commands have stable tag keys. Link validation explicitly rejects ASCII codes 0 through 32, DEL (127) and backslash (92) before URL normalization; tests cover every forbidden code and preserve encoded spaces.
+
+### Modal : variante Drawer / Drawer variant
+
+FR : `Modal.svelte` accepte `placement?: 'center' | 'right'`, par défaut `center` (contrat existant conservé). `right` ouvre le dialogue natif sur toute la hauteur à droite, avec corps défilant, largeur adaptée à l'écran, animation respectant la préférence de mouvement réduit, fermeture native et retour de focus du navigateur. Le consommateur contrôle `open` et `onClose`, charge ses propres données à l'ouverture et fournit le contenu. Aucun accès API dans le composant. Le libellé de fermeture utilise `bo.system.close` et les dictionnaires FR/EN avec fallback EN.
+
+EN: `Modal.svelte` accepts `placement?: 'center' | 'right'`, default `center` (existing contract preserved). `right` opens the native dialog as a full-height right drawer, with scrollable body, responsive width, reduced-motion-aware animation, native closure and browser focus return. Consumers control `open` and `onClose`, fetch their own data on opening and supply the content. No API in the component. Close uses `bo.system.close`, FR/EN dictionaries and EN fallback.
+
+### Densité des actions / Action density
+
+FR : les boutons natifs et les actions de formulaire adoptent des espacements compacts sur ordinateur, sans réduire la taille du texte ni retirer le focus visible. Hauteur minimale 32 px (tri des tableaux 24 px), largeur minimale 24 px ; cible minimale 44 × 44 px pour un pointeur grossier (tactile). Les actions de tableau sont harmonisées. Les modules continuent d'utiliser Button et les classes natives ; aucun réglage d'accessibilité fictif ni promesse de conformité RGAA globale. EN: native buttons and form actions use compact desktop spacing without reducing text size or removing visible focus. Minimum height 32 px (table sorting 24 px), minimum width 24 px; coarse pointers retain a 44 × 44 px minimum target. Table actions follow the same density. Modules continue using Button and native classes; this change does not claim overall RGAA compliance.
