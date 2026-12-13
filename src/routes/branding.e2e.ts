@@ -16,7 +16,9 @@ test('unavailable public project branding falls back safely', async ({ page }) =
 	await expect(page).toHaveTitle(/SymSvel/);
 });
 
-test('sign-in keeps project identity and form usable at desktop and mobile widths', async ({ page }) => {
+test('sign-in keeps project identity and form usable at desktop and mobile widths', async ({
+	page
+}) => {
 	await page.route('**/apiopen/project', (route) =>
 		route.fulfill({ json: { data: { name: 'Choralys Démo' } } })
 	);
