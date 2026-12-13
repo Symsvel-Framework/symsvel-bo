@@ -41,7 +41,16 @@ test('BO login, authenticated dashboard and logout', async ({ page }) => {
 	await expect(page.locator('.bo-shell')).toHaveCSS('background-color', 'rgb(244, 244, 242)');
 	await expect(page.locator('.bo-nav a[aria-current="page"]')).toHaveCSS(
 		'background-color',
-		'rgb(57, 57, 57)'
+		'rgb(255, 255, 255)'
+	);
+	await expect(page.locator('.bo-nav a[aria-current="page"]')).toHaveCSS(
+		'color',
+		'rgb(17, 17, 17)'
+	);
+	await expect(page.locator('.bo-topbar')).toHaveCSS('height', '78px');
+	await expect(page.getByRole('heading', { name: 'Tableau de bord' })).toHaveCSS(
+		'text-align',
+		'left'
 	);
 	await page.emulateMedia({ colorScheme: 'dark' });
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');

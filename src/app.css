@@ -125,12 +125,16 @@ a:hover {
 	min-width: 0;
 }
 .bo-topbar {
-	height: 64px;
+	height: 78px;
 	background: #fff;
 	border-bottom: 1px solid #e2e7ee;
 }
 .bo-content {
-	padding: clamp(24px, 3vw, 48px);
+	width: 100%;
+	min-width: 0;
+	max-width: 1500px;
+	margin-inline: auto;
+	padding: clamp(24px, 3vw, 56px);
 }
 .welcome {
 	min-height: calc(100vh - 128px);
@@ -191,6 +195,10 @@ a:hover {
 	border-bottom: 1px solid color-mix(in srgb, var(--bo-sidebar-text) 20%, transparent);
 	text-decoration: none;
 }
+.bo-brand strong {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
 .bo-brand span {
 	color: #94a3b8;
 	font-size: 0.75rem;
@@ -229,6 +237,7 @@ a:hover {
 	color: #9da9ba;
 	font-size: 0.7rem;
 	font-weight: 750;
+	letter-spacing: 0.12em;
 	text-transform: uppercase;
 }
 .bo-nav-loading {
@@ -239,7 +248,7 @@ a:hover {
 .bo-main {
 	min-width: 0;
 	display: grid;
-	grid-template-rows: 64px minmax(0, 1fr);
+	grid-template-rows: 78px minmax(0, 1fr);
 }
 .bo-topbar {
 	position: sticky;
@@ -572,7 +581,8 @@ a:hover {
 	--bo-sidebar: #070707;
 	--bo-sidebar-text: #ededed;
 	--bo-sidebar-hover: #262626;
-	--bo-sidebar-current: #393939;
+	--bo-sidebar-current: #ffffff;
+	--bo-sidebar-current-text: #111111;
 	--bo-danger: #c13943;
 	--bo-danger-contrast: #ffffff;
 	--bo-success-bg: #e5f5ed;
@@ -598,7 +608,8 @@ a:hover {
 	--bo-sidebar: #070707;
 	--bo-sidebar-text: #ededed;
 	--bo-sidebar-hover: #262626;
-	--bo-sidebar-current: #393939;
+	--bo-sidebar-current: #ffffff;
+	--bo-sidebar-current-text: #111111;
 	--bo-danger: #c9424b;
 	--bo-danger-contrast: #ffffff;
 	--bo-success-bg: #123a30;
@@ -625,7 +636,8 @@ a:hover {
 		--bo-sidebar: #070707;
 		--bo-sidebar-text: #ededed;
 		--bo-sidebar-hover: #262626;
-		--bo-sidebar-current: #393939;
+		--bo-sidebar-current: #ffffff;
+		--bo-sidebar-current-text: #111111;
 		--bo-danger: #c9424b;
 		--bo-danger-contrast: #ffffff;
 		--bo-success-bg: #123a30;
@@ -701,7 +713,7 @@ a {
 }
 .bo-nav a.active {
 	background: var(--bo-sidebar-current);
-	color: var(--bo-sidebar-text);
+	color: var(--bo-sidebar-current-text);
 }
 .bo-nav-section > span,
 .bo-brand span {
@@ -922,5 +934,69 @@ a {
 	.bo-data-table-scroll .bo-data-table-sort.bo-button {
 		min-height: 44px;
 		min-width: 44px;
+	}
+}
+
+/* Brio-inspired sign-in composition; other public routes keep their shared card. */
+.auth-shell.bo-login-shell {
+	grid-template-columns: minmax(0, 1fr) minmax(360px, 560px);
+	place-items: stretch;
+	padding: 0;
+	background: var(--bo-surface);
+}
+.bo-login-brand {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 16px;
+	min-width: 0;
+	padding: clamp(32px, 6vw, 96px);
+	background: var(--bo-sidebar);
+	color: var(--bo-sidebar-text);
+	text-align: center;
+}
+.bo-login-brand strong {
+	max-width: 100%;
+	font-size: clamp(2rem, 5vw, 4rem);
+	letter-spacing: -0.045em;
+	line-height: 1.15;
+	overflow-wrap: anywhere;
+}
+.bo-login-brand span {
+	font-size: 0.75rem;
+	letter-spacing: 0.22em;
+}
+.bo-login-shell .auth-card {
+	align-self: center;
+	width: 100%;
+	min-width: 0;
+	padding: clamp(32px, 5vw, 72px);
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+}
+.bo-login-shell .auth-card h1 {
+	font-size: clamp(2rem, 3vw, 2.8rem);
+	letter-spacing: -0.04em;
+	line-height: 1.15;
+	margin: 0 0 8px;
+}
+.bo-login-shell .form button {
+	min-height: 44px;
+}
+@media (max-width: 900px) {
+	.auth-shell.bo-login-shell {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: auto minmax(0, 1fr);
+	}
+	.bo-login-brand {
+		min-height: 180px;
+		padding: 32px 24px;
+	}
+	.bo-login-shell .auth-card {
+		width: min(100%, 560px);
+		justify-self: center;
+		padding: 32px 24px;
 	}
 }
