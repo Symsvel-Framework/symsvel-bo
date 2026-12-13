@@ -69,10 +69,38 @@ import RichTextEditor from './RichTextEditor.svelte';
 afterEach(() => setUiLanguage(null));
 
 describe('native RichTextEditor', () => {
+	it('defaults to visual-only and exposes no source controls in French or English fallback', async () => {
+		for (const language of ['fr', 'en', 'es']) {
+			const screen = render(RichTextEditor, {
+				source: '<p>Hello</p>',
+				onChange: vi.fn(),
+				language
+			});
+			const copy = richTextCopy(language);
+			await expect.element(screen.getByRole('textbox', { name: copy.body })).toBeVisible();
+			expect(screen.getByRole('button', { name: copy.source }).query()).toBeNull();
+			expect(screen.container.querySelector('textarea')).toBeNull();
+			screen.unmount();
+		}
+	});
+	it('returns to visual mode immediately when permission is withdrawn', async () => {
+		const screen = render(RichTextEditor, {
+			source: '<p>Hello</p>',
+			onChange: vi.fn(),
+			language: 'en',
+			allowSource: true
+		});
+		await screen.getByRole('button', { name: 'HTML source' }).click();
+		await expect.element(screen.getByRole('textbox', { name: 'HTML content' })).toHaveValue('<p>Hello</p>');
+		await screen.rerender({ allowSource: false });
+		await expect.element(screen.getByRole('textbox', { name: 'HTML content' })).toBeVisible();
+		expect(screen.getByRole('button', { name: 'HTML source' }).query()).toBeNull();
+		expect(screen.container.querySelector('textarea')).toBeNull();
+	});
 	it('switches modes without invoking a module or backend and emits source edits', async () => {
 		setUiLanguage('fr');
 		const onChange = vi.fn();
-		render(RichTextEditor, { source: '<p>Bonjour</p>', onChange });
+		render(RichTextEditor, { source: '<p>Bonjour</p>', onChange, allowSource: true });
 		await expect.element(page.getByRole('textbox', { name: 'Contenu HTML' })).toBeVisible();
 		await page.getByRole('button', { name: 'Source HTML' }).click();
 		await expect
@@ -84,7 +112,7 @@ describe('native RichTextEditor', () => {
 	it('keeps unsupported HTML inert and permits read-only source inspection', async () => {
 		setUiLanguage('es');
 		const onChange = vi.fn();
-		render(RichTextEditor, { source: '<img src=x>', onChange, disabled: true });
+		render(RichTextEditor, { source: '<img src=x>', onChange, disabled: true, allowSource: true });
 		await expect.element(page.getByText('This content requires source mode.')).toBeVisible();
 		await expect.element(page.getByRole('button', { name: 'Bold' })).toBeDisabled();
 		await page.getByRole('button', { name: 'HTML source' }).click();

@@ -9,6 +9,7 @@
 		source,
 		onChange,
 		disabled = false,
+		allowSource = false,
 		label,
 		editorId,
 		language,
@@ -17,12 +18,17 @@
 		source: string;
 		onChange: (value: string) => void;
 		disabled?: boolean;
+		allowSource?: boolean;
 		label?: string;
 		editorId?: string;
 		language?: string | null;
 		onFocus?: () => void;
 	} = $props();
-	let visual = $state(true);
+	let sourceMode = $state(false);
+	const visual = $derived(!allowSource || !sourceMode);
+	$effect(() => {
+		if (!allowSource) sourceMode = false;
+	});
 	let editor = $state<ReturnType<typeof RichTextSurface>>();
 	const locale = $derived(language ?? $uiLanguage);
 	const t = $derived(richTextCopy(locale));
@@ -43,22 +49,24 @@
 </script>
 
 <div class="rich-text">
-	<div class="actions">
-		<Button
-			variant={visual ? 'primary' : 'secondary'}
-			aria-pressed={visual}
-			onclick={() => (visual = true)}
-		>
-			{t.visual}
-		</Button>
-		<Button
-			variant={!visual ? 'primary' : 'secondary'}
-			aria-pressed={!visual}
-			onclick={() => (visual = false)}
-		>
-			{t.source}
-		</Button>
-	</div>
+	{#if allowSource}
+		<div class="actions">
+			<Button
+				variant={visual ? 'primary' : 'secondary'}
+				aria-pressed={visual}
+				onclick={() => (sourceMode = false)}
+			>
+				{t.visual}
+			</Button>
+			<Button
+				variant={!visual ? 'primary' : 'secondary'}
+				aria-pressed={!visual}
+				onclick={() => (sourceMode = true)}
+			>
+				{t.source}
+			</Button>
+		</div>
+	{/if}
 	{#if visual}
 		<div class="actions" role="group" aria-label={t.toolbar}>
 			{#each formats as [tag, key] (tag)}
