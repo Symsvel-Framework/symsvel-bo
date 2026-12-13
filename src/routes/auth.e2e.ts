@@ -7,6 +7,7 @@ const tokens = {
 };
 
 test('BO login, authenticated dashboard and logout', async ({ page }) => {
+	await page.emulateMedia({ colorScheme: 'light' });
 	let loginCalls = 0;
 	let meCalls = 0;
 	let logoutCalls = 0;
@@ -36,9 +37,65 @@ test('BO login, authenticated dashboard and logout', async ({ page }) => {
 	await page.getByRole('button', { name: 'Se connecter' }).click();
 	await expect(page).toHaveURL(/\/dashboard$/);
 	await expect(page.getByText('Administrateur #7')).toBeVisible();
+	await expect(page.locator('.bo-sidebar')).toHaveCSS('background-color', 'rgb(7, 7, 7)');
+	await expect(page.locator('.bo-shell')).toHaveCSS('background-color', 'rgb(244, 244, 242)');
+	await expect(page.locator('.bo-nav a[aria-current="page"]')).toHaveCSS(
+		'background-color',
+		'rgb(255, 255, 255)'
+	);
+	await expect(page.locator('.bo-nav a[aria-current="page"]')).toHaveCSS(
+		'color',
+		'rgb(17, 17, 17)'
+	);
+	await expect(page.locator('.bo-topbar')).toHaveCSS('height', '78px');
+	await expect(page.getByRole('heading', { name: 'Tableau de bord' })).toHaveCSS(
+		'text-align',
+		'left'
+	);
+	await page.emulateMedia({ colorScheme: 'dark' });
+	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+	await expect(page.locator('.bo-shell')).toHaveCSS('background-color', 'rgb(17, 17, 17)');
+	await expect(page.locator('.bo-topbar')).toHaveCSS('background-color', 'rgb(25, 25, 25)');
+	await expect(page.getByText('Administrateur #7')).toBeVisible();
+	await page.emulateMedia({ colorScheme: 'light' });
+	await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+	const sidebar = page.locator('#bo-sidebar');
+	const navigation = page.getByRole('button', { name: 'Navigation principale' });
+	await expect(navigation).toBeHidden();
+	await page.setViewportSize({ width: 390, height: 844 });
+	await expect(sidebar).toBeHidden();
+	await expect(navigation).toHaveAttribute('aria-expanded', 'false');
+	await navigation.focus();
+	await navigation.press('Enter');
+	await expect(sidebar).toBeVisible();
+	await expect(navigation).toHaveAttribute('aria-expanded', 'true');
+	await expect(sidebar.locator('.bo-brand')).toBeFocused();
+	await expect(page.locator('.bo-content')).toHaveAttribute('inert', '');
+	await page.keyboard.press('Escape');
+	await expect(sidebar).toBeHidden();
+	await expect(navigation).toBeFocused();
+	await expect(page.locator('.bo-content')).not.toHaveAttribute('inert', '');
+	await navigation.click();
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await expect(sidebar).toBeVisible();
+	await expect(navigation).toBeHidden();
+	await expect(page.locator('.bo-content')).not.toHaveAttribute('inert', '');
+	await page.setViewportSize({ width: 390, height: 844 });
+	await expect(sidebar).toBeHidden();
+	await expect(navigation).toHaveAttribute('aria-expanded', 'false');
+	await page.setViewportSize({ width: 1280, height: 900 });
 	expect(loginCalls).toBe(1);
 	expect(meCalls).toBeGreaterThanOrEqual(2);
 	await page.getByRole('button', { name: 'Menu administrateur' }).click();
+	const theme = page.getByRole('button', { name: 'Apparence' });
+	await expect(theme).toHaveCSS('min-height', '44px');
+	await theme.click();
+	const light = page.getByRole('option', { name: 'Clair' });
+	const system = page.getByRole('option', { name: 'Système' });
+	await expect(light).toBeVisible();
+	await expect(system).toHaveCSS('background-color', 'rgb(17, 17, 17)');
+	await expect(system).toHaveCSS('color', 'rgb(255, 255, 255)');
+	await system.click();
 	await page.getByRole('button', { name: 'Déconnexion' }).click();
 	await expect(page).toHaveURL(/\/login$/);
 	expect(logoutCalls).toBe(1);
@@ -156,6 +213,18 @@ for (const locale of ['en-GB', 'es-ES']) {
 			await page.goto('/login');
 			await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
 			await expect(page.getByLabel('Email address')).toBeVisible();
+			await page.route('**/apibo/auth/browser/login?*', (route) =>
+				route.fulfill({ status: 200, json: tokens })
+			);
+			await page.route('**/apibo/auth/me?*', (route) =>
+				route.fulfill({ status: 200, json: { id: 7, context: 'bo' } })
+			);
+			await page.setViewportSize({ width: 390, height: 844 });
+			await page.getByLabel('Email address').fill('admin@example.test');
+			await page.getByLabel('Password').fill('password');
+			await page.getByRole('button', { name: 'Sign in' }).click();
+			await expect(page).toHaveURL(/\/dashboard$/);
+			await expect(page.getByRole('button', { name: 'Main navigation' })).toBeVisible();
 		});
 	});
 }

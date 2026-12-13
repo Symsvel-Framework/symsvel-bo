@@ -35,7 +35,7 @@ a:hover {
 	width: min(100%, 430px);
 	background: #fff;
 	border: 1px solid #e2e7ee;
-	border-radius: 16px;
+	border-radius: var(--bo-radius-surface);
 	padding: 32px;
 	box-shadow: var(--bo-shadow);
 }
@@ -66,14 +66,17 @@ a:hover {
 	margin-top: 24px;
 }
 .form label {
-	font-weight: 650;
-	font-size: 0.9rem;
+	font-size: 0.82rem;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
 }
 .form input {
 	width: 100%;
 	border: 1px solid #ccd4df;
-	border-radius: 9px;
-	padding: 12px 13px;
+	border-radius: var(--bo-radius-control);
+	padding: 12px 16px;
+	min-height: var(--bo-control-height);
 	font: inherit;
 	margin-bottom: 8px;
 }
@@ -85,7 +88,7 @@ a:hover {
 .form button {
 	margin-top: 8px;
 	border: 0;
-	border-radius: 9px;
+	border-radius: var(--bo-radius-control);
 	background: #1e293b;
 	color: #fff;
 	padding: 7px 12px;
@@ -100,8 +103,9 @@ a:hover {
 	cursor: not-allowed;
 }
 .alert {
-	padding: 11px 13px;
-	border-radius: 9px;
+	padding: 12px 16px;
+	border-radius: var(--bo-radius-control);
+	border-inline-start: 3px solid currentColor;
 	background: var(--bo-error-bg);
 	color: var(--bo-error-text);
 	margin: 16px 0;
@@ -109,7 +113,7 @@ a:hover {
 .bo-shell {
 	min-height: 100vh;
 	display: grid;
-	grid-template-columns: 240px minmax(0, 1fr);
+	grid-template-columns: 260px minmax(0, 1fr);
 }
 .bo-sidebar {
 	padding: 24px 16px;
@@ -125,12 +129,16 @@ a:hover {
 	min-width: 0;
 }
 .bo-topbar {
-	height: 64px;
+	height: 78px;
 	background: #fff;
 	border-bottom: 1px solid #e2e7ee;
 }
 .bo-content {
-	padding: 32px;
+	width: 100%;
+	min-width: 0;
+	max-width: 1500px;
+	margin-inline: auto;
+	padding: clamp(24px, 3vw, 56px);
 }
 .welcome {
 	min-height: calc(100vh - 128px);
@@ -145,14 +153,6 @@ a:hover {
 .welcome p {
 	color: #667085;
 }
-@media (max-width: 760px) {
-	.bo-shell {
-		grid-template-columns: 160px minmax(0, 1fr);
-	}
-	.bo-content {
-		padding: 20px;
-	}
-}
 
 .bo-topbar {
 	display: flex;
@@ -160,10 +160,12 @@ a:hover {
 	justify-content: space-between;
 	padding: 0 24px;
 }
-.bo-topbar button {
+.bo-topbar > button,
+.bo-system-alerts > button,
+.bo-account > button {
 	border: 1px solid #ccd4df;
 	background: #fff;
-	border-radius: 8px;
+	border-radius: var(--bo-radius-control);
 	padding: 9px 14px;
 	font: inherit;
 	cursor: pointer;
@@ -187,7 +189,13 @@ a:hover {
 	align-items: baseline;
 	gap: 7px;
 	padding: 4px 10px 24px;
+	margin-bottom: 16px;
+	border-bottom: 1px solid color-mix(in srgb, var(--bo-sidebar-text) 20%, transparent);
 	text-decoration: none;
+}
+.bo-brand strong {
+	min-width: 0;
+	overflow-wrap: anywhere;
 }
 .bo-brand span {
 	color: #94a3b8;
@@ -202,7 +210,7 @@ a:hover {
 .bo-nav a {
 	display: block;
 	padding: 10px 12px;
-	border-radius: 8px;
+	border-radius: var(--bo-radius-control);
 	color: #c9d2de;
 	font-size: 0.92rem;
 	font-weight: 600;
@@ -213,7 +221,7 @@ a:hover {
 	background: #2b3748;
 	color: white;
 }
-.bo-nav a.active {
+.bo-nav a:is(.active, [aria-current='page']) {
 	background: #374151;
 	color: white;
 }
@@ -227,6 +235,7 @@ a:hover {
 	color: #9da9ba;
 	font-size: 0.7rem;
 	font-weight: 750;
+	letter-spacing: 0.12em;
 	text-transform: uppercase;
 }
 .bo-nav-loading {
@@ -237,7 +246,7 @@ a:hover {
 .bo-main {
 	min-width: 0;
 	display: grid;
-	grid-template-rows: 64px minmax(0, 1fr);
+	grid-template-rows: 78px minmax(0, 1fr);
 }
 .bo-topbar {
 	position: sticky;
@@ -263,8 +272,8 @@ a:hover {
 	padding: 12px;
 	background: white;
 	border: 1px solid #e2e7ee;
-	border-radius: 10px;
-	box-shadow: 0 14px 38px rgba(26, 38, 58, 0.14);
+	border-radius: var(--bo-radius-surface);
+	box-shadow: var(--bo-shadow);
 }
 .bo-alert-panel {
 	left: 0;
@@ -323,29 +332,21 @@ a:hover {
 	font-size: 0.85rem;
 	color: #667085;
 }
-.bo-topbar .bo-account-menu button {
+.bo-topbar .bo-account-menu > button {
 	display: block;
 	width: 100%;
 	text-align: left;
 	border: 0;
 	background: transparent;
 }
-.bo-topbar .bo-account-menu button:hover {
+.bo-topbar .bo-account-menu > button:hover {
 	background: #f3f5f8;
-}
-@media (max-width: 760px) {
-	.bo-sidebar {
-		padding: 16px 8px;
-	}
-	.bo-account > span {
-		display: none;
-	}
 }
 
 /* Reusable UI primitives: presentational only, never make API calls. */
 .bo-button {
 	border: 0;
-	border-radius: 8px;
+	border-radius: var(--bo-radius-control);
 	padding: 6px 10px;
 	min-height: 32px;
 	min-width: 24px;
@@ -373,8 +374,9 @@ a:hover {
 	outline-offset: 2px;
 }
 .bo-alert {
-	padding: 11px 13px;
-	border-radius: 9px;
+	padding: 12px 16px;
+	border-radius: var(--bo-radius-control);
+	border-inline-start: 3px solid currentColor;
 	margin: 12px 0;
 }
 .bo-alert-error {
@@ -391,15 +393,22 @@ a:hover {
 }
 .bo-field {
 	display: grid;
-	gap: 6px;
-	font-weight: 600;
+	gap: 7px;
+	min-width: 0;
+}
+.bo-field > span {
+	font-size: 0.82rem;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
 }
 .bo-field input {
 	width: 100%;
 	min-width: 0;
-	padding: 10px 12px;
+	padding: 12px 16px;
+	min-height: var(--bo-control-height);
 	border: 1px solid #ccd4df;
-	border-radius: 8px;
+	border-radius: var(--bo-radius-control);
 	font: inherit;
 }
 .bo-data-table {
@@ -414,7 +423,7 @@ a:hover {
 }
 .bo-data-table-scroll th,
 .bo-data-table-scroll td {
-	padding: 12px;
+	padding: 12px 16px;
 	border-bottom: 1px solid #e5e7eb;
 	text-align: left;
 }
@@ -455,8 +464,8 @@ a:hover {
 }
 .bo-data-table-filter input {
 	border: 1px solid #ccd4df;
-	border-radius: 7px;
-	padding: 7px 9px;
+	border-radius: var(--bo-radius-control);
+	padding: 10px 12px;
 	font: inherit;
 }
 .bo-pagination {
@@ -479,11 +488,11 @@ a:hover {
 	font-variant-numeric: tabular-nums;
 }
 
-/* All DataTable instances, including Languages > Langues, share one HP-inspired
+/* All DataTable instances, including Languages > Langues, share one neutral
    table surface. Keep these rules in the host, never in each module. */
 .bo-data-table-scroll {
 	border: 1px solid var(--bo-border);
-	border-radius: 12px;
+	border-radius: var(--bo-radius-surface);
 	background: var(--bo-surface);
 }
 .bo-data-table-scroll table {
@@ -495,13 +504,11 @@ a:hover {
 }
 .bo-data-table-scroll thead th {
 	color: var(--bo-muted);
-	font-size: 0.82rem;
+	font-size: 0.75rem;
 	font-weight: 750;
-	letter-spacing: 0.02em;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
 	white-space: nowrap;
-}
-.bo-data-table-scroll tbody tr:nth-child(even) {
-	background: var(--bo-surface-muted);
 }
 .bo-data-table-scroll tbody tr:hover,
 .bo-data-table-scroll tbody tr:focus-within {
@@ -522,11 +529,13 @@ a:hover {
 	font-size: inherit;
 	font-weight: inherit;
 	letter-spacing: inherit;
+	text-transform: inherit;
 }
 .bo-data-table-scroll .bo-data-table-sort.bo-button:hover:not(:disabled) {
 	color: var(--bo-primary);
 }
 .bo-data-table-scroll .bo-data-table-actions .bo-button {
+	min-height: 36px;
 	padding: 5px 9px;
 	border: 1px solid var(--bo-border);
 	background: var(--bo-surface);
@@ -544,33 +553,42 @@ a:hover {
 }
 .bo-data-table-filter {
 	color: var(--bo-muted);
-	font-size: 0.88rem;
-	font-weight: 650;
+	min-width: 0;
+}
+.bo-data-table-filter > span {
+	font-size: 0.78rem;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
 }
 .bo-data-table-filter input {
-	min-height: 40px;
+	min-height: var(--bo-control-height);
 	background: var(--bo-input);
 	color: var(--bo-text);
 	border: 1px solid var(--bo-border);
 }
 
-/* Design System BO: semantic tokens. Visual source is HP, pending exact palette audit. */
+/* Design System BO: semantic tokens. Neutral BO foundation inspired by Brio. */
 :root {
 	color-scheme: light;
-	--bo-bg: #f2f5f7;
+	--bo-radius-control: 4px;
+	--bo-radius-surface: 6px;
+	--bo-control-height: 44px;
+	--bo-bg: #f4f4f2;
 	--bo-surface: #ffffff;
-	--bo-surface-muted: #f7fafb;
+	--bo-surface-muted: #fafaf8;
 	--bo-input: #ffffff;
-	--bo-text: #182b36;
-	--bo-muted: #596b78;
-	--bo-border: #d4e0e6;
-	--bo-primary: #087d92;
+	--bo-text: #111111;
+	--bo-muted: #666666;
+	--bo-border: #c9c9c5;
+	--bo-primary: #111111;
 	--bo-primary-contrast: #ffffff;
-	--bo-focus: #148fa4;
-	--bo-sidebar: #102632;
-	--bo-sidebar-text: #dae7ed;
-	--bo-sidebar-hover: #20404f;
-	--bo-sidebar-current: #285262;
+	--bo-focus: #2457d6;
+	--bo-sidebar: #070707;
+	--bo-sidebar-text: #ededed;
+	--bo-sidebar-hover: #262626;
+	--bo-sidebar-current: #ffffff;
+	--bo-sidebar-current-text: #111111;
 	--bo-danger: #c13943;
 	--bo-danger-contrast: #ffffff;
 	--bo-success-bg: #e5f5ed;
@@ -579,24 +597,25 @@ a:hover {
 	--bo-error-text: #922d39;
 	--bo-info-bg: #e8f5fa;
 	--bo-info-text: #18546c;
-	--bo-shadow: 0 16px 48px rgba(12, 29, 40, 0.12);
+	--bo-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 :root[data-theme='dark'] {
 	color-scheme: dark;
-	--bo-bg: #0f161d;
-	--bo-surface: #121c24;
-	--bo-surface-muted: #18222d;
-	--bo-input: #1a252c;
-	--bo-text: #e2e3e4;
-	--bo-muted: #abb2b9;
-	--bo-border: #39444b;
-	--bo-primary: #12a1b3;
-	--bo-primary-contrast: #061d27;
-	--bo-focus: #36c6d1;
-	--bo-sidebar: #0b141b;
-	--bo-sidebar-text: #d2e4ec;
-	--bo-sidebar-hover: #1e303b;
-	--bo-sidebar-current: #264958;
+	--bo-bg: #111111;
+	--bo-surface: #191919;
+	--bo-surface-muted: #222222;
+	--bo-input: #242424;
+	--bo-text: #f0f0f0;
+	--bo-muted: #b9b9b9;
+	--bo-border: #525252;
+	--bo-primary: #ededed;
+	--bo-primary-contrast: #111111;
+	--bo-focus: #91b4ff;
+	--bo-sidebar: #070707;
+	--bo-sidebar-text: #ededed;
+	--bo-sidebar-hover: #262626;
+	--bo-sidebar-current: #ffffff;
+	--bo-sidebar-current-text: #111111;
 	--bo-danger: #c9424b;
 	--bo-danger-contrast: #ffffff;
 	--bo-success-bg: #123a30;
@@ -605,25 +624,26 @@ a:hover {
 	--bo-error-text: #ffc1ca;
 	--bo-info-bg: #163848;
 	--bo-info-text: #9edce9;
-	--bo-shadow: 0 16px 48px rgba(0, 0, 0, 0.32);
+	--bo-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
 }
 @media (prefers-color-scheme: dark) {
 	:root:not([data-theme]) {
 		color-scheme: dark;
-		--bo-bg: #0f161d;
-		--bo-surface: #121c24;
-		--bo-surface-muted: #18222d;
-		--bo-input: #1a252c;
-		--bo-text: #e2e3e4;
-		--bo-muted: #abb2b9;
-		--bo-border: #39444b;
-		--bo-primary: #12a1b3;
-		--bo-primary-contrast: #061d27;
-		--bo-focus: #36c6d1;
-		--bo-sidebar: #0b141b;
-		--bo-sidebar-text: #d2e4ec;
-		--bo-sidebar-hover: #1e303b;
-		--bo-sidebar-current: #264958;
+		--bo-bg: #111111;
+		--bo-surface: #191919;
+		--bo-surface-muted: #222222;
+		--bo-input: #242424;
+		--bo-text: #f0f0f0;
+		--bo-muted: #b9b9b9;
+		--bo-border: #525252;
+		--bo-primary: #ededed;
+		--bo-primary-contrast: #111111;
+		--bo-focus: #91b4ff;
+		--bo-sidebar: #070707;
+		--bo-sidebar-text: #ededed;
+		--bo-sidebar-hover: #262626;
+		--bo-sidebar-current: #ffffff;
+		--bo-sidebar-current-text: #111111;
 		--bo-danger: #c9424b;
 		--bo-danger-contrast: #ffffff;
 		--bo-success-bg: #123a30;
@@ -632,7 +652,7 @@ a:hover {
 		--bo-error-text: #ffc1ca;
 		--bo-info-bg: #163848;
 		--bo-info-text: #9edce9;
-		--bo-shadow: 0 16px 48px rgba(0, 0, 0, 0.32);
+		--bo-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
 	}
 }
 :root {
@@ -697,15 +717,17 @@ a {
 	background: var(--bo-sidebar-hover);
 	color: var(--bo-sidebar-text);
 }
-.bo-nav a.active {
+.bo-nav a:is(.active, [aria-current='page']) {
 	background: var(--bo-sidebar-current);
-	color: var(--bo-sidebar-text);
+	color: var(--bo-sidebar-current-text);
 }
 .bo-nav-section > span,
 .bo-brand span {
 	color: var(--bo-sidebar-text);
 }
-.bo-topbar button,
+.bo-topbar > button,
+.bo-system-alerts > button,
+.bo-account > button,
 .bo-button-secondary {
 	background: var(--bo-surface);
 	color: var(--bo-text);
@@ -744,7 +766,7 @@ a {
 	border-color: var(--bo-border);
 }
 .bo-alert-panel a:hover,
-.bo-topbar .bo-account-menu button:hover {
+.bo-topbar .bo-account-menu > button:hover {
 	background: var(--bo-surface-muted);
 }
 .bo-account-menu {
@@ -921,4 +943,184 @@ a {
 		min-height: 44px;
 		min-width: 44px;
 	}
+}
+
+/* Brio-inspired sign-in composition; other public routes keep their shared card. */
+.auth-shell.bo-login-shell {
+	grid-template-columns: minmax(0, 1fr) minmax(360px, 560px);
+	place-items: stretch;
+	padding: 0;
+	background: var(--bo-surface);
+}
+.bo-login-brand {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 16px;
+	min-width: 0;
+	padding: clamp(32px, 6vw, 96px);
+	background: var(--bo-sidebar);
+	color: var(--bo-sidebar-text);
+	text-align: center;
+}
+.bo-login-brand strong {
+	max-width: 100%;
+	font-size: clamp(2rem, 5vw, 4rem);
+	letter-spacing: -0.045em;
+	line-height: 1.15;
+	overflow-wrap: anywhere;
+}
+.bo-login-brand span {
+	font-size: 0.75rem;
+	letter-spacing: 0.22em;
+}
+.bo-login-shell .auth-card {
+	align-self: center;
+	width: 100%;
+	min-width: 0;
+	padding: clamp(32px, 5vw, 72px);
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+}
+.bo-login-shell .auth-card h1 {
+	font-size: clamp(2rem, 3vw, 2.8rem);
+	letter-spacing: -0.04em;
+	line-height: 1.15;
+	margin: 0 0 8px;
+}
+.bo-login-shell .form button {
+	min-height: 44px;
+}
+@media (max-width: 900px) {
+	.auth-shell.bo-login-shell {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: auto minmax(0, 1fr);
+	}
+	.bo-login-brand {
+		min-height: 180px;
+		padding: 32px 24px;
+	}
+	.bo-login-shell .auth-card {
+		width: min(100%, 560px);
+		justify-self: center;
+		padding: 32px 24px;
+	}
+}
+
+/* Native and configured Menus share one shell presentation, not a second tree. */
+.bo-sidebar {
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+	scrollbar-color: var(--bo-sidebar-current-text) transparent;
+}
+.bo-sidebar .bo-nav a {
+	overflow-wrap: anywhere;
+}
+.bo-sidebar .menu-outlet[data-menu-placement='shell.sidebar'] ul ul {
+	padding-inline-start: 1rem;
+}
+.bo-sidebar .menu-outlet[data-menu-placement='shell.sidebar'] li {
+	padding-block: 0.125rem;
+}
+.bo-sidebar .menu-outlet[data-menu-placement='shell.sidebar'] .menu-group {
+	padding: 10px 12px;
+	border-radius: var(--bo-radius-control);
+	font-size: 0.8rem;
+	font-weight: 750;
+	letter-spacing: 0.06em;
+	overflow-wrap: anywhere;
+}
+.bo-sidebar .menu-outlet[data-menu-placement='shell.sidebar'] .menu-group:hover,
+.bo-sidebar .menu-outlet[data-menu-placement='shell.sidebar'] .menu-group:focus-visible {
+	background: var(--bo-sidebar-hover);
+}
+.bo-topbar .bo-sidebar-toggle {
+	display: none;
+}
+.bo-sidebar-toggle svg {
+	width: 22px;
+	height: 22px;
+	stroke-width: 2;
+	stroke-linecap: round;
+}
+@media (max-width: 900px) {
+	.bo-shell {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.bo-topbar {
+		z-index: 20;
+		padding-inline: 16px;
+		gap: 12px;
+	}
+	.bo-content {
+		padding: 20px;
+	}
+	.bo-sidebar {
+		display: none;
+		position: fixed;
+		inset: 78px 0 0;
+		z-index: 15;
+		height: auto;
+		padding: 20px 16px;
+	}
+	.bo-sidebar.open {
+		display: flex;
+	}
+	.bo-topbar .bo-sidebar-toggle {
+		display: grid;
+		place-items: center;
+		min-width: 44px;
+		min-height: 44px;
+		padding: 0;
+	}
+	.bo-account > span {
+		display: none;
+	}
+}
+
+/* Native controls share the same focus and density; no global module label reset. */
+.bo-field input:focus-visible,
+.bo-data-table-filter input:focus-visible {
+	border-color: var(--bo-primary);
+}
+.bo-field input:disabled,
+.bo-data-table-filter input:disabled,
+.form input:disabled {
+	background: var(--bo-surface-muted);
+	color: var(--bo-muted);
+	cursor: not-allowed;
+}
+@media (max-width: 600px) {
+	.bo-data-table-filters {
+		flex-direction: column;
+		align-items: stretch;
+	}
+	.bo-data-table-filter-select {
+		width: 100%;
+		min-width: 0;
+	}
+	.bo-data-table-filter input {
+		width: 100%;
+		min-width: 0;
+	}
+}
+
+/* One optional project-owned logo on the permanently dark brand surfaces. */
+.bo-brand .bo-project-logo,
+.bo-login-brand .bo-project-logo {
+	display: block;
+	object-fit: contain;
+	width: auto;
+	height: auto;
+	min-width: 0;
+}
+.bo-brand .bo-project-logo {
+	max-width: min(150px, calc(100% - 32px));
+	max-height: 56px;
+}
+.bo-login-brand .bo-project-logo {
+	max-width: min(430px, 75%);
+	max-height: 180px;
 }

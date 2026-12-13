@@ -108,14 +108,19 @@
 		gap: 0.5rem;
 		flex-wrap: wrap;
 	}
+	small {
+		color: var(--bo-muted);
+	}
 	textarea {
+		font: inherit;
+		line-height: 1.5;
 		box-sizing: border-box;
 		width: 100%;
 		min-width: 0;
 		resize: vertical;
 		padding: 14px;
 		border: 1px solid var(--bo-border);
-		border-radius: 8px;
+		border-radius: var(--bo-radius-control);
 		background: var(--bo-input);
 		color: var(--bo-text);
 	}

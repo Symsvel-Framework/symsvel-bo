@@ -4,6 +4,7 @@ import { page } from 'vitest/browser';
 import { createRawSnippet } from 'svelte';
 import { setUiLanguage } from '../api/locales';
 import Modal from './Modal.svelte';
+import '../../app.css';
 
 const children = createRawSnippet(() => ({ render: () => '<p>Fixture</p>' }));
 
@@ -17,6 +18,8 @@ describe('native modal placement', () => {
 		await expect.element(page.getByRole('dialog', { name: 'Historique' })).toBeVisible();
 		const dialog = document.querySelector('dialog')!;
 		expect(dialog.classList.contains('drawer')).toBe(true);
+		expect(getComputedStyle(dialog).borderRadius).toBe('0px');
+		expect(getComputedStyle(dialog.querySelector('button')!).minHeight).toBe('44px');
 		await page.getByRole('button', { name: 'Fermer' }).click();
 		await expect.poll(() => onClose.mock.calls.length).toBe(1);
 	});
@@ -25,7 +28,9 @@ describe('native modal placement', () => {
 		setUiLanguage('de');
 		render(Modal, { open: true, title: 'Details', onClose: vi.fn(), children });
 		await expect.element(page.getByRole('dialog', { name: 'Details' })).toBeVisible();
-		expect(document.querySelector('dialog')?.classList.contains('drawer')).toBe(false);
+		const dialog = document.querySelector('dialog')!;
+		expect(dialog.classList.contains('drawer')).toBe(false);
+		expect(getComputedStyle(dialog).borderRadius).toBe('6px');
 		await expect.element(page.getByRole('button', { name: 'Close' })).toBeVisible();
 	});
 });

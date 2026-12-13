@@ -72,6 +72,16 @@ jobs:
           test -f build/index.html
           test -f build/.htaccess
           test -f build/robots.txt
+      - name: Qualify optional project-owned logo in a static build
+        run: |
+          set -euo pipefail
+          test ! -e src/lib/project-brand/logo.png
+          test ! -e src/routes/branding-logo.e2e.ts
+          mkdir -p src/lib/project-brand
+          trap 'rm -f src/lib/project-brand/logo.png src/routes/branding-logo.e2e.ts' EXIT
+          printf '%s' 'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAECAYAAACzzX7wAAAAFklEQVR4nGP8////fwY8gAmfJHUUAAAGrAQEAnH6fQAAAABJRU5ErkJggg==' | base64 -d > src/lib/project-brand/logo.png
+          cp tests/fixtures/branding-logo.fixture src/routes/branding-logo.e2e.ts
+          npx playwright test src/routes/branding-logo.e2e.ts
 
   documents-browser:
     runs-on: ubuntu-24.04
