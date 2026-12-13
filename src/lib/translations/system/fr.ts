@@ -89,6 +89,11 @@ export default {
     "quote": "Citation",
     "code": "Code",
     "formatHint": "Sélectionnez le texte à mettre en forme. Les sélections traversant plusieurs blocs sont refusées.",
-    "toolbar": "Mise en forme"
+    "toolbar": "Mise en forme",
+    "textColor": "Couleur du texte",
+    "backgroundColor": "Couleur du fond",
+    "applyTextColor": "Appliquer la couleur du texte",
+    "applyBackgroundColor": "Appliquer la couleur du fond",
+    "customStyle": "Style de texte"
   }
 } as const;

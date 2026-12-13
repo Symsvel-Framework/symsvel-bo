@@ -89,6 +89,11 @@ export default {
     "quote": "Quote",
     "code": "Code",
     "formatHint": "Select text to format. Selections spanning multiple blocks are rejected.",
-    "toolbar": "Formatting"
+    "toolbar": "Formatting",
+    "textColor": "Text color",
+    "backgroundColor": "Background color",
+    "applyTextColor": "Apply text color",
+    "applyBackgroundColor": "Apply background color",
+    "customStyle": "Text style"
   }
 } as const;

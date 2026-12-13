@@ -7,6 +7,32 @@ import {
 } from './rich-text-dom';
 
 describe('editorial DOM boundary', () => {
+	it('round-trips the server presentation vocabulary even with advanced commands hidden', () => {
+		const root = document.createElement('div');
+		const html = '<p class="editorial-lead"><span style="color: #123abc; background-color: #ffeeaa" class="editorial-accent">Text</span></p>';
+		expect(replaceEditorContent(root, html)).toBe(true);
+		expect(editorToSource(root)).toBe(html);
+		for (const input of [
+			'<span style="color: red">X</span>',
+			'<span style="color:#123456; position:fixed">X</span>',
+			'<span style="background-color:url(https://example.test/x)">X</span>',
+			'<span style="color:#123456!important">X</span>',
+			'<p style="color:#123456">X</p>',
+			'<span class="editorial-lead bo-shell">X</span>'
+		]) expect(sourceToEditor(document, input)).toBeNull();
+	});
+	it('applies safe colors and classes to a selected text range', () => {
+		const root = document.createElement('div');
+		expect(replaceEditorContent(root, '<p>Hello world</p>')).toBe(true);
+		const range = document.createRange();
+		range.setStart(root.firstChild!.firstChild!, 0);
+		range.setEnd(root.firstChild!.firstChild!, 5);
+		expect(formatSelection(root, range, 'span', { property: 'color', value: '#123ABC' })).not.toBeNull();
+		expect(editorToSource(root)).toBe('<p><span style="color: #123abc">Hello</span> world</p>');
+		expect(formatSelection(root, range, 'span', { property: 'class', value: 'bo-shell' })).toBeNull();
+		expect(formatSelection(root, range, 'span', { property: 'class', value: 'editorial-accent' })).not.toBeNull();
+		expect(editorToSource(root)).toContain('class="editorial-accent"');
+	});
 	it('keeps links inert, round-trips the allowed subset and preserves title', () => {
 		const root = document.createElement('div');
 		expect(
@@ -69,6 +95,34 @@ import RichTextEditor from './RichTextEditor.svelte';
 afterEach(() => setUiLanguage(null));
 
 describe('native RichTextEditor', () => {
+	it('defaults to a compact toolbar without advanced color or style commands', async () => {
+		const screen = render(RichTextEditor, { source: '<p>Hello</p>', onChange: vi.fn(), language: 'en' });
+		await expect.element(screen.getByRole('button', { name: 'Bold', exact: true })).toBeVisible();
+		expect(screen.getByRole('button', { name: 'Bold', exact: true }).element().textContent?.trim()).toBe('B');
+		expect(screen.getByLabelText('Text color').query()).toBeNull();
+		expect(screen.getByRole('combobox', { name: 'Text style' }).query()).toBeNull();
+	});
+	it('enables only configured commands and translates project styles with EN fallback', async () => {
+		const screen = render(RichTextEditor, {
+			source: '<p>Hello</p>', onChange: vi.fn(), language: 'es',
+			configuration: {
+				formats: ['strong'], textColor: true, backgroundColor: true,
+				styles: [
+					{ className: 'editorial-lead', label: { fr: 'Chapeau', en: 'Lead' } },
+					{ className: 'bo-shell', label: { fr: 'Interdit', en: 'Forbidden' } }
+				]
+			}
+		});
+		await expect.element(screen.getByLabelText('Text color')).toBeVisible();
+		await expect.element(screen.getByLabelText('Background color')).toBeVisible();
+		await expect.element(screen.getByRole('combobox', { name: 'Text style' })).toBeVisible();
+		expect(screen.getByRole('option', { name: 'Lead' }).element()).toBeTruthy();
+		expect(screen.getByRole('option', { name: 'Forbidden' }).query()).toBeNull();
+		expect(screen.getByRole('button', { name: 'Italic', exact: true }).query()).toBeNull();
+		expect(screen.getByRole('button', { name: 'HTML source' }).query()).toBeNull();
+		await screen.rerender({ language: 'fr' });
+		expect(screen.getByRole('option', { name: 'Chapeau' }).element()).toBeTruthy();
+	});
 	it('defaults to visual-only and exposes no source controls in French or English fallback', async () => {
 		for (const language of ['fr', 'en', 'es']) {
 			const screen = render(RichTextEditor, {
