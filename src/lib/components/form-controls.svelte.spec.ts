@@ -35,10 +35,9 @@ describe('Native control design contract', () => {
 				expect(style.backgroundColor).toBe(background);
 			}
 			await page.getByRole('button', { name: 'Fixture selection' }).click();
-			await expect.element(page.getByRole('option', { name: 'Alpha' })).toHaveAttribute(
-				'aria-selected',
-				'true'
-			);
+			await expect
+				.element(page.getByRole('option', { name: 'Alpha' }))
+				.toHaveAttribute('aria-selected', 'true');
 			await page.getByRole('option', { name: 'Beta' }).click();
 			expect(changed).toHaveBeenCalledExactlyOnceWith('b');
 			expect(document.activeElement).toBe(trigger);
