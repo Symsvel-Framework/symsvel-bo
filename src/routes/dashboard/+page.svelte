@@ -70,14 +70,18 @@
 
 <style>
 	.welcome {
-		min-height: calc(100vh - 128px);
+		min-height: 0;
+		display: block;
+		text-align: left;
 	}
 	.welcome h1 {
-		font-size: clamp(2rem, 7vw, 4rem);
+		font-size: clamp(1.75rem, 4vw, 3rem);
+		letter-spacing: -0.045em;
+		line-height: 1.2;
 	}
 	.modules {
-		margin: 30px auto 0;
-		width: min(100%, 800px);
+		margin: 32px 0 0;
+		width: 100%;
 		text-align: left;
 	}
 	.modules h2 {
@@ -85,7 +89,7 @@
 	}
 	.module-cards {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
 		gap: 14px;
 	}
 	.module-card {
@@ -93,7 +97,7 @@
 		border: 1px solid var(--bo-border);
 		background: var(--bo-surface);
 		padding: 20px;
-		border-radius: 12px;
+		border-radius: var(--bo-radius-surface);
 		font-weight: 700;
 		text-decoration: none;
 		color: var(--bo-text);

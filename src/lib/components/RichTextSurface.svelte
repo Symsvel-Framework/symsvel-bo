@@ -196,9 +196,10 @@
 <style>
 	.editable {
 		min-height: 240px;
+		line-height: 1.5;
 		padding: 14px;
 		border: 1px solid var(--bo-border);
-		border-radius: 8px;
+		border-radius: var(--bo-radius-control);
 		background: var(--bo-input);
 		color: var(--bo-text);
 		overflow-wrap: anywhere;
