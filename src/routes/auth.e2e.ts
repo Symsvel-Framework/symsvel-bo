@@ -59,6 +59,31 @@ test('BO login, authenticated dashboard and logout', async ({ page }) => {
 	await expect(page.getByText('Administrateur #7')).toBeVisible();
 	await page.emulateMedia({ colorScheme: 'light' });
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+	const sidebar = page.locator('#bo-sidebar');
+	const navigation = page.getByRole('button', { name: 'Navigation principale' });
+	await expect(navigation).toBeHidden();
+	await page.setViewportSize({ width: 390, height: 844 });
+	await expect(sidebar).toBeHidden();
+	await expect(navigation).toHaveAttribute('aria-expanded', 'false');
+	await navigation.focus();
+	await navigation.press('Enter');
+	await expect(sidebar).toBeVisible();
+	await expect(navigation).toHaveAttribute('aria-expanded', 'true');
+	await expect(sidebar.locator('.bo-brand')).toBeFocused();
+	await expect(page.locator('.bo-content')).toHaveAttribute('inert', '');
+	await page.keyboard.press('Escape');
+	await expect(sidebar).toBeHidden();
+	await expect(navigation).toBeFocused();
+	await expect(page.locator('.bo-content')).not.toHaveAttribute('inert', '');
+	await navigation.click();
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await expect(sidebar).toBeVisible();
+	await expect(navigation).toBeHidden();
+	await expect(page.locator('.bo-content')).not.toHaveAttribute('inert', '');
+	await page.setViewportSize({ width: 390, height: 844 });
+	await expect(sidebar).toBeHidden();
+	await expect(navigation).toHaveAttribute('aria-expanded', 'false');
+	await page.setViewportSize({ width: 1280, height: 900 });
 	expect(loginCalls).toBe(1);
 	expect(meCalls).toBeGreaterThanOrEqual(2);
 	await page.getByRole('button', { name: 'Menu administrateur' }).click();
@@ -179,6 +204,18 @@ for (const locale of ['en-GB', 'es-ES']) {
 			await page.goto('/login');
 			await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
 			await expect(page.getByLabel('Email address')).toBeVisible();
+			await page.route('**/apibo/auth/browser/login?*', (route) =>
+				route.fulfill({ status: 200, json: tokens })
+			);
+			await page.route('**/apibo/auth/me?*', (route) =>
+				route.fulfill({ status: 200, json: { id: 7, context: 'bo' } })
+			);
+			await page.setViewportSize({ width: 390, height: 844 });
+			await page.getByLabel('Email address').fill('admin@example.test');
+			await page.getByLabel('Password').fill('password');
+			await page.getByRole('button', { name: 'Sign in' }).click();
+			await expect(page).toHaveURL(/\/dashboard$/);
+			await expect(page.getByRole('button', { name: 'Main navigation' })).toBeVisible();
 		});
 	});
 }

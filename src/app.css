@@ -149,14 +149,6 @@ a:hover {
 .welcome p {
 	color: #667085;
 }
-@media (max-width: 760px) {
-	.bo-shell {
-		grid-template-columns: 160px minmax(0, 1fr);
-	}
-	.bo-content {
-		padding: 20px;
-	}
-}
 
 .bo-topbar {
 	display: flex;
@@ -223,7 +215,7 @@ a:hover {
 	background: #2b3748;
 	color: white;
 }
-.bo-nav a.active {
+.bo-nav a:is(.active, [aria-current='page']) {
 	background: #374151;
 	color: white;
 }
@@ -343,14 +335,6 @@ a:hover {
 }
 .bo-topbar .bo-account-menu button:hover {
 	background: #f3f5f8;
-}
-@media (max-width: 760px) {
-	.bo-sidebar {
-		padding: 16px 8px;
-	}
-	.bo-account > span {
-		display: none;
-	}
 }
 
 /* Reusable UI primitives: presentational only, never make API calls. */
@@ -711,7 +695,7 @@ a {
 	background: var(--bo-sidebar-hover);
 	color: var(--bo-sidebar-text);
 }
-.bo-nav a.active {
+.bo-nav a:is(.active, [aria-current='page']) {
 	background: var(--bo-sidebar-current);
 	color: var(--bo-sidebar-current-text);
 }
@@ -998,5 +982,76 @@ a {
 		width: min(100%, 560px);
 		justify-self: center;
 		padding: 32px 24px;
+	}
+}
+
+/* Native and configured Menus share one shell presentation, not a second tree. */
+.bo-sidebar {
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+	scrollbar-color: var(--bo-sidebar-current-text) transparent;
+}
+.bo-sidebar .bo-nav a {
+	overflow-wrap: anywhere;
+}
+.bo-sidebar .menu-outlet[data-menu-placement='shell.sidebar'] ul ul {
+	padding-inline-start: 1rem;
+}
+.bo-sidebar .menu-outlet[data-menu-placement='shell.sidebar'] li {
+	padding-block: 0.125rem;
+}
+.bo-sidebar .menu-outlet[data-menu-placement='shell.sidebar'] .menu-group {
+	padding: 10px 12px;
+	border-radius: var(--bo-radius-control);
+	font-size: 0.8rem;
+	font-weight: 750;
+	letter-spacing: 0.06em;
+	overflow-wrap: anywhere;
+}
+.bo-sidebar .menu-outlet[data-menu-placement='shell.sidebar'] .menu-group:hover,
+.bo-sidebar .menu-outlet[data-menu-placement='shell.sidebar'] .menu-group:focus-visible {
+	background: var(--bo-sidebar-hover);
+}
+.bo-topbar .bo-sidebar-toggle {
+	display: none;
+}
+.bo-sidebar-toggle svg {
+	width: 22px;
+	height: 22px;
+	stroke-width: 2;
+	stroke-linecap: round;
+}
+@media (max-width: 900px) {
+	.bo-shell {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.bo-topbar {
+		z-index: 20;
+		padding-inline: 16px;
+		gap: 12px;
+	}
+	.bo-content {
+		padding: 20px;
+	}
+	.bo-sidebar {
+		display: none;
+		position: fixed;
+		inset: 78px 0 0;
+		z-index: 15;
+		height: auto;
+		padding: 20px 16px;
+	}
+	.bo-sidebar.open {
+		display: flex;
+	}
+	.bo-topbar .bo-sidebar-toggle {
+		display: grid;
+		place-items: center;
+		min-width: 44px;
+		min-height: 44px;
+		padding: 0;
+	}
+	.bo-account > span {
+		display: none;
 	}
 }

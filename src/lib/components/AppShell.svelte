@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { onMount, setContext, type Component, type Snippet } from 'svelte';
-	import { goto } from '$app/navigation';
+	import { onMount, setContext, tick, type Component, type Snippet } from 'svelte';
+	import { afterNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import type { Path } from '$app/types';
@@ -48,6 +48,9 @@
 	let modulesPending = $state(true);
 	let menuOpen = $state(false);
 	let alertsOpen = $state(false);
+	let sidebarOpen = $state(false);
+	let sidebar = $state<HTMLElement>();
+	let sidebarToggle = $state<HTMLButtonElement>();
 	let themePreference = $state<BoThemePreference>('system');
 	const brandName = getProjectBrand();
 	const detectedModules = declaredBoNavigation().length;
@@ -133,8 +136,17 @@
 		}
 	});
 
+	afterNavigate(() => {
+		sidebarOpen = false;
+	});
+
 	onMount(() => {
 		let mounted = true;
+		const mobile = window.matchMedia('(max-width: 900px)');
+		const resetSidebar = () => {
+			if (!mobile.matches) sidebarOpen = false;
+		};
+		mobile.addEventListener('change', resetSidebar);
 		let navigationRevision = 0;
 		themePreference = readBoThemePreference();
 		const onThemeStorage = () => {
@@ -182,11 +194,30 @@
 			});
 		return () => {
 			mounted = false;
+			mobile.removeEventListener('change', resetSidebar);
 			window.removeEventListener('symsvel:alerts-changed', refreshAlerts);
 			window.removeEventListener('symsvel:navigation-changed', refreshNavigation);
 			window.removeEventListener('storage', onThemeStorage);
 		};
 	});
+
+	async function toggleSidebar(): Promise<void> {
+		if (sidebarOpen) {
+			closeSidebar();
+			return;
+		}
+		menuOpen = false;
+		alertsOpen = false;
+		sidebarOpen = true;
+		await tick();
+		if (sidebarOpen) sidebar?.querySelector<HTMLAnchorElement>('a')?.focus();
+	}
+
+	function closeSidebar(restoreFocus = true): void {
+		if (!sidebarOpen) return;
+		sidebarOpen = false;
+		if (restoreFocus) sidebarToggle?.focus();
+	}
 
 	function active(path: string): boolean {
 		return page.url.pathname === path || page.url.pathname.startsWith(path + '/');
@@ -204,6 +235,7 @@
 <svelte:window
 	onkeydown={(event) => {
 		if (event.key === 'Escape') {
+			closeSidebar();
 			menuOpen = false;
 			alertsOpen = false;
 		}
@@ -212,7 +244,7 @@
 
 {#if identity}
 	<div class="bo-shell">
-		<aside class="bo-sidebar">
+		<aside id="bo-sidebar" class="bo-sidebar" class:open={sidebarOpen} bind:this={sidebar}>
 			<a class="bo-brand" href={resolve('/dashboard')}>
 				<strong>{$brandName}</strong><span>BO</span>
 			</a>
@@ -263,6 +295,23 @@
 		</aside>
 		<div class="bo-main">
 			<header class="bo-topbar">
+				<button
+					class="bo-sidebar-toggle"
+					type="button"
+					aria-label={t.navigation}
+					aria-controls="bo-sidebar"
+					aria-expanded={sidebarOpen}
+					bind:this={sidebarToggle}
+					onclick={toggleSidebar}
+				>
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+						{#if sidebarOpen}
+							<path d="M6 6l12 12M18 6L6 18" />
+						{:else}
+							<path d="M4 6h16M4 12h16M4 18h16" />
+						{/if}
+					</svg>
+				</button>
 				<div class="bo-system-alerts">
 					{#if alerts.length > 0}
 						<button
@@ -271,6 +320,7 @@
 							aria-label={t.alerts + ': ' + alerts.length}
 							aria-expanded={alertsOpen}
 							onclick={() => {
+								closeSidebar(false);
 								alertsOpen = !alertsOpen;
 								menuOpen = false;
 							}}
@@ -300,6 +350,7 @@
 						aria-label={t.account}
 						aria-expanded={menuOpen}
 						onclick={() => {
+							closeSidebar(false);
 							menuOpen = !menuOpen;
 							alertsOpen = false;
 						}}
@@ -345,7 +396,7 @@
 					{/if}
 				</div>
 			</header>
-			<main class="bo-content">{@render children()}</main>
+			<main class="bo-content" inert={sidebarOpen}>{@render children()}</main>
 		</div>
 	</div>
 {:else}
