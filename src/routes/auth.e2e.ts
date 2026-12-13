@@ -87,6 +87,15 @@ test('BO login, authenticated dashboard and logout', async ({ page }) => {
 	expect(loginCalls).toBe(1);
 	expect(meCalls).toBeGreaterThanOrEqual(2);
 	await page.getByRole('button', { name: 'Menu administrateur' }).click();
+	const theme = page.getByRole('button', { name: 'Apparence' });
+	await expect(theme).toHaveCSS('min-height', '44px');
+	await theme.click();
+	const light = page.getByRole('option', { name: 'Clair' });
+	const system = page.getByRole('option', { name: 'Système' });
+	await expect(light).toBeVisible();
+	await expect(system).toHaveCSS('background-color', 'rgb(17, 17, 17)');
+	await expect(system).toHaveCSS('color', 'rgb(255, 255, 255)');
+	await system.click();
 	await page.getByRole('button', { name: 'Déconnexion' }).click();
 	await expect(page).toHaveURL(/\/login$/);
 	expect(logoutCalls).toBe(1);

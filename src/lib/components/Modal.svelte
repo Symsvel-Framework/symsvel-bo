@@ -52,7 +52,7 @@
 
 <style>
 	dialog {
-		width: min(540px, calc(100vw - 32px));
+		width: min(600px, calc(100vw - 32px));
 		max-height: min(90vh, 900px);
 		margin: auto;
 		padding: 0;
@@ -60,7 +60,7 @@
 		border-radius: var(--bo-radius-surface);
 		box-shadow: var(--bo-shadow);
 		background: var(--bo-surface);
-		color: inherit;
+		color: var(--bo-text);
 	}
 	dialog.drawer {
 		width: min(540px, 100vw);
@@ -96,7 +96,7 @@
 		}
 	}
 	dialog::backdrop {
-		background: rgba(15, 23, 42, 0.54);
+		background: rgba(0, 0, 0, 0.62);
 	}
 	.bo-modal-heading {
 		display: flex;
@@ -107,18 +107,21 @@
 		border-bottom: 1px solid var(--bo-border);
 	}
 	h2 {
-		font-size: 1.2rem;
+		font-size: 1.4rem;
+		letter-spacing: -0.035em;
 		margin: 0;
+		overflow-wrap: anywhere;
 	}
 	.bo-modal-close {
 		background: transparent;
 		border: 0;
-		border-radius: 8px;
+		border-radius: var(--bo-radius-control);
 		font-size: 1.7rem;
 		cursor: pointer;
 		color: var(--bo-text);
-		min-width: 36px;
-		min-height: 36px;
+		min-width: 44px;
+		min-height: 44px;
+		flex-shrink: 0;
 	}
 	.bo-modal-close:hover {
 		background: var(--bo-surface-muted);

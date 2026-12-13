@@ -69,8 +69,7 @@
 </section>
 
 <style>
-	/* HP AdminLanguageBar / LanguageContextBanner: exact layout proportions,
-     using SymSvel Design System colors for both themes. */
+	/* Native language context, using the shared neutral design system. */
 	.language-bar {
 		display: flex;
 		align-items: center;
@@ -79,14 +78,13 @@
 		flex-wrap: wrap;
 		padding: 14px 18px;
 		border: 1px solid var(--bo-border, #d4e0e6);
-		border-radius: 18px;
+		border-radius: var(--bo-radius-surface, 6px);
 		background: var(--bo-surface, #fff);
 		color: var(--bo-text, #182b36);
-		box-shadow: var(--bo-shadow, 0 10px 28px rgba(0, 0, 0, 0.14));
 	}
 	.language-bar__rows {
 		flex: 1 1 420px;
-		min-width: 280px;
+		min-width: min(100%, 280px);
 		display: grid;
 		gap: 10px;
 	}
