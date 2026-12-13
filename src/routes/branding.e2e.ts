@@ -8,6 +8,7 @@ test('public project branding is loaded from Back', async ({ page }) => {
 	await page.goto('/login');
 	await expect(page).toHaveTitle(/Choralys Démo/);
 	await expect(page.locator('header strong')).toHaveText('Choralys Démo');
+	await expect(page.locator('.bo-project-logo')).toHaveCount(0);
 });
 
 test('unavailable public project branding falls back safely', async ({ page }) => {

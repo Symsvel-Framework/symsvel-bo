@@ -1106,3 +1106,21 @@ a {
 		min-width: 0;
 	}
 }
+
+/* One optional project-owned logo on the permanently dark brand surfaces. */
+.bo-brand .bo-project-logo,
+.bo-login-brand .bo-project-logo {
+	display: block;
+	object-fit: contain;
+	width: auto;
+	height: auto;
+	min-width: 0;
+}
+.bo-brand .bo-project-logo {
+	max-width: min(150px, calc(100% - 32px));
+	max-height: 56px;
+}
+.bo-login-brand .bo-project-logo {
+	max-width: min(430px, 75%);
+	max-height: 180px;
+}

@@ -19,6 +19,7 @@
 	import { generatedTranslation } from '../i18n/generated-translations';
 	import Dropdown from './Dropdown.svelte';
 	import { getProjectBrand } from '../branding';
+	import ProjectBrand from './ProjectBrand.svelte';
 	import {
 		isBoThemePreference,
 		readBoThemePreference,
@@ -246,7 +247,7 @@
 	<div class="bo-shell">
 		<aside id="bo-sidebar" class="bo-sidebar" class:open={sidebarOpen} bind:this={sidebar}>
 			<a class="bo-brand" href={resolve('/dashboard')}>
-				<strong>{$brandName}</strong><span>BO</span>
+				<ProjectBrand name={$brandName} /><span>BO</span>
 			</a>
 			<nav class="bo-nav" aria-label={t.navigation}>
 				<a
