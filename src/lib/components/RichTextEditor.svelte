@@ -3,7 +3,12 @@
 	import Button from './Button.svelte';
 	import RichTextSurface from './RichTextSurface.svelte';
 	import { richTextCopy } from './rich-text-copy';
-	import { projectEditorConfig, resolveEditorConfig, editorialStyleLabel, type RichTextEditorConfig } from './rich-text-config';
+	import {
+		projectEditorConfig,
+		resolveEditorConfig,
+		editorialStyleLabel,
+		type RichTextEditorConfig
+	} from './rich-text-config';
 
 	const uid = $props.id();
 	let {
@@ -78,21 +83,52 @@
 			{#if config.textColor}
 				<div class="color-control">
 					<input type="color" aria-label={t.textColor} bind:value={textColor} {disabled} />
-					<Button variant="secondary" class="format-button" aria-label={t.applyTextColor} title={t.applyTextColor} {disabled} onmousedown={(event) => event.preventDefault()} onclick={() => editor?.formatPresentation({ property: 'color', value: textColor })}><span aria-hidden="true">A</span></Button>
+					<Button
+						variant="secondary"
+						class="format-button"
+						aria-label={t.applyTextColor}
+						title={t.applyTextColor}
+						{disabled}
+						onmousedown={(event) => event.preventDefault()}
+						onclick={() => editor?.formatPresentation({ property: 'color', value: textColor })}
+					>
+						<span aria-hidden="true">A</span>
+					</Button>
 				</div>
 			{/if}
 			{#if config.backgroundColor}
 				<div class="color-control">
-					<input type="color" aria-label={t.backgroundColor} bind:value={backgroundColor} {disabled} />
-					<Button variant="secondary" class="format-button" aria-label={t.applyBackgroundColor} title={t.applyBackgroundColor} {disabled} onmousedown={(event) => event.preventDefault()} onclick={() => editor?.formatPresentation({ property: 'background-color', value: backgroundColor })}><span aria-hidden="true">▧</span></Button>
+					<input
+						type="color"
+						aria-label={t.backgroundColor}
+						bind:value={backgroundColor}
+						{disabled}
+					/>
+					<Button
+						variant="secondary"
+						class="format-button"
+						aria-label={t.applyBackgroundColor}
+						title={t.applyBackgroundColor}
+						{disabled}
+						onmousedown={(event) => event.preventDefault()}
+						onclick={() =>
+							editor?.formatPresentation({ property: 'background-color', value: backgroundColor })}
+					>
+						<span aria-hidden="true">▧</span>
+					</Button>
 				</div>
 			{/if}
 			{#if config.styles.length}
-				<select aria-label={t.customStyle} {disabled} onchange={(event) => {
-					const value = event.currentTarget.value;
-					if (config.styles.some((style) => style.className === value)) editor?.formatPresentation({ property: 'class', value });
-					event.currentTarget.value = '';
-				}}>
+				<select
+					aria-label={t.customStyle}
+					{disabled}
+					onchange={(event) => {
+						const value = event.currentTarget.value;
+						if (config.styles.some((style) => style.className === value))
+							editor?.formatPresentation({ property: 'class', value });
+						event.currentTarget.value = '';
+					}}
+				>
 					<option value="">{t.customStyle}</option>
 					{#each config.styles as style (style.className)}
 						<option value={style.className}>{editorialStyleLabel(style, locale)}</option>
@@ -150,15 +186,48 @@
 		border-color: transparent;
 		background: transparent;
 	}
-	.toolbar :global(.format-button:hover:not(:disabled)) { border-color: var(--bo-border); background: var(--bo-surface); }
-	.toolbar :global(.format-strong) { font-weight: 800; }
-	.toolbar :global(.format-em) { font-style: italic; }
-	.toolbar :global(.format-u) { text-decoration: underline; }
-	.color-control { display: flex; align-items: center; gap: 0.25rem; }
-	.color-control input { width: 36px; height: 36px; padding: 3px; border: 1px solid var(--bo-border); border-radius: var(--bo-radius-control); background: var(--bo-input); }
-	.toolbar select { min-height: 36px; max-width: 100%; color: var(--bo-text); background: var(--bo-input); border: 1px solid var(--bo-border); border-radius: var(--bo-radius-control); padding: 0.25rem; }
+	.toolbar :global(.format-button:hover:not(:disabled)) {
+		border-color: var(--bo-border);
+		background: var(--bo-surface);
+	}
+	.toolbar :global(.format-strong) {
+		font-weight: 800;
+	}
+	.toolbar :global(.format-em) {
+		font-style: italic;
+	}
+	.toolbar :global(.format-u) {
+		text-decoration: underline;
+	}
+	.color-control {
+		display: flex;
+		align-items: center;
+		gap: 0.25rem;
+	}
+	.color-control input {
+		width: 36px;
+		height: 36px;
+		padding: 3px;
+		border: 1px solid var(--bo-border);
+		border-radius: var(--bo-radius-control);
+		background: var(--bo-input);
+	}
+	.toolbar select {
+		min-height: 36px;
+		max-width: 100%;
+		color: var(--bo-text);
+		background: var(--bo-input);
+		border: 1px solid var(--bo-border);
+		border-radius: var(--bo-radius-control);
+		padding: 0.25rem;
+	}
 	@media (pointer: coarse) {
-		.toolbar :global(.format-button), .color-control input, .toolbar select { min-height: 44px; min-width: 44px; }
+		.toolbar :global(.format-button),
+		.color-control input,
+		.toolbar select {
+			min-height: 44px;
+			min-width: 44px;
+		}
 	}
 	small {
 		color: var(--bo-muted);

@@ -629,12 +629,10 @@ FR : la barre compacte conserve les commandes natives, avec libellés accessible
 import type { RichTextEditorConfig } from '../components/rich-text-config';
 
 export default {
-  formats: ['strong', 'em', 'u', 'p', 'h2', 'h3', 'ul', 'ol'],
-  textColor: true,
-  backgroundColor: true,
-  styles: [
-    { className: 'editorial-lead', label: { fr: 'Chapeau', en: 'Lead' } }
-  ]
+	formats: ['strong', 'em', 'u', 'p', 'h2', 'h3', 'ul', 'ol'],
+	textColor: true,
+	backgroundColor: true,
+	styles: [{ className: 'editorial-lead', label: { fr: 'Chapeau', en: 'Lead' } }]
 } satisfies RichTextEditorConfig;
 ```
 
