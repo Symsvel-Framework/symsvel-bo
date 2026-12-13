@@ -5,8 +5,11 @@ const css = readFileSync(new URL('../../app.css', import.meta.url), 'utf8');
 
 describe('BO Design System cross-version CSS contract', () => {
 	it('keeps light and dark semantic surface tokens', () => {
-		expect(css).toMatch(/:root\s*\{[\s\S]*?--bo-surface:\s*#ffffff;/);
-		expect(css).toMatch(/:root\[data-theme='dark'\]\s*\{[\s\S]*?--bo-surface:\s*#121c24;/);
+		expect(css).toMatch(/:root\s*\{[^}]*--bo-surface:\s*#ffffff;/);
+		expect(css).toMatch(/:root\[data-theme='dark'\]\s*\{[^}]*--bo-surface:\s*#191919;/);
+		expect(css).toMatch(
+			/@media \(prefers-color-scheme: dark\)\s*\{\s*:root:not\(\[data-theme\]\)\s*\{[^}]*--bo-surface:\s*#191919;/
+		);
 	});
 	it('overrides old scoped white module panels inside authenticated BO', () => {
 		expect(css).toMatch(
