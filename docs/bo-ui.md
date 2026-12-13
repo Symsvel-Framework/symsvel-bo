@@ -337,7 +337,7 @@ Les actions ne déduisent **jamais** leur finalité d'un libellé traduit :
 
 | Variante    | Intention                               | Couleur                   |
 | ----------- | --------------------------------------- | ------------------------- |
-| `primary`   | Créer, ouvrir une action principale     | Bleu pétrole de la charte |
+| `primary`   | Créer, ouvrir une action principale     | Noir / blanc de la charte |
 | `secondary` | Annuler, revenir, actualiser, éditer    | Surface neutre bordée     |
 | `success`   | Valider, enregistrer, accorder, activer | Vert                      |
 | `danger`    | Supprimer, révoquer définitivement      | Rouge                     |
@@ -403,3 +403,9 @@ EN: shell optionally loads AuthenticatedMenuOutlet through an exact glob. shell.
 FR : les assertions de repli et d'accès de secours ciblent la barre latérale, indépendamment des cartes du tableau de bord.
 
 EN: fallback and recovery assertions are scoped to the sidebar, independently of dashboard module cards.
+
+## Socle graphique neutre / Neutral visual foundation (13/12/2026)
+
+FR : le BO hôte adopte une base neutre inspirée du BO Brio : fond clair chaud, surfaces blanches, sidebar noire, action primaire noire en clair et claire en sombre. Les couleurs de statut restent sémantiques. Les jetons `--bo-radius-control` (4 px) et `--bo-radius-surface` (6 px) définissent la géométrie des primitives natives. Les tableaux privilégient une surface uniforme, un en-tête discret et un survol visible. La préférence de thème, les API de composants, les ACL, les traductions et la navigation restent inchangées. Aucun thème par projet ni nouvelle dépendance. Ce premier lot ne remplace pas les styles propres à chaque module ; leur qualification visuelle et les CT locaux restent nécessaires.
+
+EN: the host BO adopts a neutral Brio-inspired foundation: warm light background, white surfaces, black sidebar, black primary action in light mode and light primary action in dark mode. Status colours retain their semantic meaning. The `--bo-radius-control` (4 px) and `--bo-radius-surface` (6 px) tokens define native primitive geometry. Tables use a uniform surface, discreet headers and visible hover states. Theme preference, component APIs, ACLs, translations and navigation are unchanged. No per-project theme or new dependency. This first increment does not replace module-specific styling; visual qualification and local crash tests are still required.

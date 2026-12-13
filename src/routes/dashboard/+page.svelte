@@ -93,7 +93,7 @@
 		border: 1px solid var(--bo-border);
 		background: var(--bo-surface);
 		padding: 20px;
-		border-radius: 12px;
+		border-radius: var(--bo-radius-surface);
 		font-weight: 700;
 		text-decoration: none;
 		color: var(--bo-text);

@@ -161,7 +161,7 @@
 		min-height: 44px;
 		padding: 0 14px;
 		border: 1px solid var(--bo-border, #b8c1cc);
-		border-radius: 14px;
+		border-radius: var(--bo-radius-control, 4px);
 		background: var(--bo-surface-muted, #f6f8fa);
 		color: var(--bo-text, #0f2a38);
 		cursor: pointer;
@@ -229,7 +229,7 @@
 		overflow: auto;
 		padding: 5px;
 		border: 1px solid var(--bo-border, #b8c1cc);
-		border-radius: 14px;
+		border-radius: var(--bo-radius-control, 4px);
 		background: var(--bo-surface, #fff);
 		box-shadow: var(--bo-shadow, 0 16px 44px rgba(0, 0, 0, 0.24));
 	}
@@ -242,7 +242,7 @@
 		min-height: 42px;
 		padding: 9px 10px;
 		border: 0;
-		border-radius: 8px;
+		border-radius: var(--bo-radius-control, 4px);
 		background: transparent;
 		color: var(--bo-text, #0f2a38);
 		cursor: pointer;

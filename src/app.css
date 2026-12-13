@@ -35,7 +35,7 @@ a:hover {
 	width: min(100%, 430px);
 	background: #fff;
 	border: 1px solid #e2e7ee;
-	border-radius: 16px;
+	border-radius: var(--bo-radius-surface);
 	padding: 32px;
 	box-shadow: var(--bo-shadow);
 }
@@ -72,7 +72,7 @@ a:hover {
 .form input {
 	width: 100%;
 	border: 1px solid #ccd4df;
-	border-radius: 9px;
+	border-radius: var(--bo-radius-control);
 	padding: 12px 13px;
 	font: inherit;
 	margin-bottom: 8px;
@@ -85,7 +85,7 @@ a:hover {
 .form button {
 	margin-top: 8px;
 	border: 0;
-	border-radius: 9px;
+	border-radius: var(--bo-radius-control);
 	background: #1e293b;
 	color: #fff;
 	padding: 7px 12px;
@@ -109,7 +109,7 @@ a:hover {
 .bo-shell {
 	min-height: 100vh;
 	display: grid;
-	grid-template-columns: 240px minmax(0, 1fr);
+	grid-template-columns: 260px minmax(0, 1fr);
 }
 .bo-sidebar {
 	padding: 24px 16px;
@@ -130,7 +130,7 @@ a:hover {
 	border-bottom: 1px solid #e2e7ee;
 }
 .bo-content {
-	padding: 32px;
+	padding: clamp(24px, 3vw, 48px);
 }
 .welcome {
 	min-height: calc(100vh - 128px);
@@ -163,7 +163,7 @@ a:hover {
 .bo-topbar button {
 	border: 1px solid #ccd4df;
 	background: #fff;
-	border-radius: 8px;
+	border-radius: var(--bo-radius-control);
 	padding: 9px 14px;
 	font: inherit;
 	cursor: pointer;
@@ -187,6 +187,8 @@ a:hover {
 	align-items: baseline;
 	gap: 7px;
 	padding: 4px 10px 24px;
+	margin-bottom: 16px;
+	border-bottom: 1px solid color-mix(in srgb, var(--bo-sidebar-text) 20%, transparent);
 	text-decoration: none;
 }
 .bo-brand span {
@@ -202,7 +204,7 @@ a:hover {
 .bo-nav a {
 	display: block;
 	padding: 10px 12px;
-	border-radius: 8px;
+	border-radius: var(--bo-radius-control);
 	color: #c9d2de;
 	font-size: 0.92rem;
 	font-weight: 600;
@@ -345,7 +347,7 @@ a:hover {
 /* Reusable UI primitives: presentational only, never make API calls. */
 .bo-button {
 	border: 0;
-	border-radius: 8px;
+	border-radius: var(--bo-radius-control);
 	padding: 6px 10px;
 	min-height: 32px;
 	min-width: 24px;
@@ -399,7 +401,7 @@ a:hover {
 	min-width: 0;
 	padding: 10px 12px;
 	border: 1px solid #ccd4df;
-	border-radius: 8px;
+	border-radius: var(--bo-radius-control);
 	font: inherit;
 }
 .bo-data-table {
@@ -479,11 +481,11 @@ a:hover {
 	font-variant-numeric: tabular-nums;
 }
 
-/* All DataTable instances, including Languages > Langues, share one HP-inspired
+/* All DataTable instances, including Languages > Langues, share one neutral
    table surface. Keep these rules in the host, never in each module. */
 .bo-data-table-scroll {
 	border: 1px solid var(--bo-border);
-	border-radius: 12px;
+	border-radius: var(--bo-radius-surface);
 	background: var(--bo-surface);
 }
 .bo-data-table-scroll table {
@@ -495,13 +497,11 @@ a:hover {
 }
 .bo-data-table-scroll thead th {
 	color: var(--bo-muted);
-	font-size: 0.82rem;
+	font-size: 0.75rem;
 	font-weight: 750;
-	letter-spacing: 0.02em;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
 	white-space: nowrap;
-}
-.bo-data-table-scroll tbody tr:nth-child(even) {
-	background: var(--bo-surface-muted);
 }
 .bo-data-table-scroll tbody tr:hover,
 .bo-data-table-scroll tbody tr:focus-within {
@@ -554,23 +554,25 @@ a:hover {
 	border: 1px solid var(--bo-border);
 }
 
-/* Design System BO: semantic tokens. Visual source is HP, pending exact palette audit. */
+/* Design System BO: semantic tokens. Neutral BO foundation inspired by Brio. */
 :root {
 	color-scheme: light;
-	--bo-bg: #f2f5f7;
+	--bo-radius-control: 4px;
+	--bo-radius-surface: 6px;
+	--bo-bg: #f4f4f2;
 	--bo-surface: #ffffff;
-	--bo-surface-muted: #f7fafb;
+	--bo-surface-muted: #fafaf8;
 	--bo-input: #ffffff;
-	--bo-text: #182b36;
-	--bo-muted: #596b78;
-	--bo-border: #d4e0e6;
-	--bo-primary: #087d92;
+	--bo-text: #111111;
+	--bo-muted: #666666;
+	--bo-border: #c9c9c5;
+	--bo-primary: #111111;
 	--bo-primary-contrast: #ffffff;
-	--bo-focus: #148fa4;
-	--bo-sidebar: #102632;
-	--bo-sidebar-text: #dae7ed;
-	--bo-sidebar-hover: #20404f;
-	--bo-sidebar-current: #285262;
+	--bo-focus: #2457d6;
+	--bo-sidebar: #070707;
+	--bo-sidebar-text: #ededed;
+	--bo-sidebar-hover: #262626;
+	--bo-sidebar-current: #393939;
 	--bo-danger: #c13943;
 	--bo-danger-contrast: #ffffff;
 	--bo-success-bg: #e5f5ed;
@@ -579,24 +581,24 @@ a:hover {
 	--bo-error-text: #922d39;
 	--bo-info-bg: #e8f5fa;
 	--bo-info-text: #18546c;
-	--bo-shadow: 0 16px 48px rgba(12, 29, 40, 0.12);
+	--bo-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 :root[data-theme='dark'] {
 	color-scheme: dark;
-	--bo-bg: #0f161d;
-	--bo-surface: #121c24;
-	--bo-surface-muted: #18222d;
-	--bo-input: #1a252c;
-	--bo-text: #e2e3e4;
-	--bo-muted: #abb2b9;
-	--bo-border: #39444b;
-	--bo-primary: #12a1b3;
-	--bo-primary-contrast: #061d27;
-	--bo-focus: #36c6d1;
-	--bo-sidebar: #0b141b;
-	--bo-sidebar-text: #d2e4ec;
-	--bo-sidebar-hover: #1e303b;
-	--bo-sidebar-current: #264958;
+	--bo-bg: #111111;
+	--bo-surface: #191919;
+	--bo-surface-muted: #222222;
+	--bo-input: #242424;
+	--bo-text: #f0f0f0;
+	--bo-muted: #b9b9b9;
+	--bo-border: #525252;
+	--bo-primary: #ededed;
+	--bo-primary-contrast: #111111;
+	--bo-focus: #91b4ff;
+	--bo-sidebar: #070707;
+	--bo-sidebar-text: #ededed;
+	--bo-sidebar-hover: #262626;
+	--bo-sidebar-current: #393939;
 	--bo-danger: #c9424b;
 	--bo-danger-contrast: #ffffff;
 	--bo-success-bg: #123a30;
@@ -605,25 +607,25 @@ a:hover {
 	--bo-error-text: #ffc1ca;
 	--bo-info-bg: #163848;
 	--bo-info-text: #9edce9;
-	--bo-shadow: 0 16px 48px rgba(0, 0, 0, 0.32);
+	--bo-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
 }
 @media (prefers-color-scheme: dark) {
 	:root:not([data-theme]) {
 		color-scheme: dark;
-		--bo-bg: #0f161d;
-		--bo-surface: #121c24;
-		--bo-surface-muted: #18222d;
-		--bo-input: #1a252c;
-		--bo-text: #e2e3e4;
-		--bo-muted: #abb2b9;
-		--bo-border: #39444b;
-		--bo-primary: #12a1b3;
-		--bo-primary-contrast: #061d27;
-		--bo-focus: #36c6d1;
-		--bo-sidebar: #0b141b;
-		--bo-sidebar-text: #d2e4ec;
-		--bo-sidebar-hover: #1e303b;
-		--bo-sidebar-current: #264958;
+		--bo-bg: #111111;
+		--bo-surface: #191919;
+		--bo-surface-muted: #222222;
+		--bo-input: #242424;
+		--bo-text: #f0f0f0;
+		--bo-muted: #b9b9b9;
+		--bo-border: #525252;
+		--bo-primary: #ededed;
+		--bo-primary-contrast: #111111;
+		--bo-focus: #91b4ff;
+		--bo-sidebar: #070707;
+		--bo-sidebar-text: #ededed;
+		--bo-sidebar-hover: #262626;
+		--bo-sidebar-current: #393939;
 		--bo-danger: #c9424b;
 		--bo-danger-contrast: #ffffff;
 		--bo-success-bg: #123a30;
@@ -632,7 +634,7 @@ a:hover {
 		--bo-error-text: #ffc1ca;
 		--bo-info-bg: #163848;
 		--bo-info-text: #9edce9;
-		--bo-shadow: 0 16px 48px rgba(0, 0, 0, 0.32);
+		--bo-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
 	}
 }
 :root {

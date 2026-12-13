@@ -57,7 +57,7 @@
 		margin: auto;
 		padding: 0;
 		border: 1px solid var(--bo-border);
-		border-radius: 14px;
+		border-radius: var(--bo-radius-surface);
 		box-shadow: var(--bo-shadow);
 		background: var(--bo-surface);
 		color: inherit;

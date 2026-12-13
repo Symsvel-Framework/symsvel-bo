@@ -58,7 +58,7 @@ pour contourner ce contrat. Les CSS centralisés sont dans
 
 | `variant`   | Usage conseillé                                             | Raison de la couleur                                               | Jeton principal              |
 | ----------- | ----------------------------------------------------------- | ------------------------------------------------------------------ | ---------------------------- |
-| `primary`   | Action principale, créer, avancer                           | Bleu pétrole : appel à l'action neutre, sans annoncer de succès    | `--bo-primary`               |
+| `primary`   | Action principale, créer, avancer                           | Noir / blanc : appel à l'action neutre, sans annoncer de succès    | `--bo-primary`               |
 | `secondary` | Éditer, annuler, revenir, rafraîchir                        | Neutre : action secondaire, non destructive                        | `--bo-surface` / `--bo-text` |
 | `success`   | Enregistrer, valider, autoriser, activer                    | Vert : confirmation ou effet positif de l'action                   | `--bo-action-success`        |
 | `danger`    | Supprimer, détruire définitivement                          | Rouge : perte ou conséquence destructive à examiner                | `--bo-danger`                |
@@ -518,3 +518,9 @@ lorsqu'un module et l'hôte n'ont pas la même version.
 ### PasswordFeedback
 
 Les formulaires de choix d'un nouveau mot de passe importent `passwordStrength` et `PasswordFeedback.svelte` depuis `lib/password/` (chemin relatif adapté à la profondeur du module). Le composant reçoit `{password}`, affiche cinq critères FR/EN rouges ou verts avec un symbole textuel, puis une jauge indicative accessible. Le résultat `valid` exige 12 points de code Unicode minimum, une majuscule, une minuscule, un chiffre et un signe de ponctuation ou symbole. Le plafond de 1024 octets UTF-8 et l'absence de NUL restent des garde-fous. Cette validation d'interface ne remplace jamais la politique Auth côté serveur. Les mots de passe existants ne sont pas soumis à ces critères lors de la connexion.
+
+## Socle graphique neutre / Neutral visual foundation (13/12/2026)
+
+FR : le BO hôte adopte une base neutre inspirée du BO Brio : fond clair chaud, surfaces blanches, sidebar noire, action primaire noire en clair et claire en sombre. Les couleurs de statut restent sémantiques. Les jetons `--bo-radius-control` (4 px) et `--bo-radius-surface` (6 px) définissent la géométrie des primitives natives. Les tableaux privilégient une surface uniforme, un en-tête discret et un survol visible. La préférence de thème, les API de composants, les ACL, les traductions et la navigation restent inchangées. Aucun thème par projet ni nouvelle dépendance. Ce premier lot ne remplace pas les styles propres à chaque module ; leur qualification visuelle et les CT locaux restent nécessaires.
+
+EN: the host BO adopts a neutral Brio-inspired foundation: warm light background, white surfaces, black sidebar, black primary action in light mode and light primary action in dark mode. Status colours retain their semantic meaning. The `--bo-radius-control` (4 px) and `--bo-radius-surface` (6 px) tokens define native primitive geometry. Tables use a uniform surface, discreet headers and visible hover states. Theme preference, component APIs, ACLs, translations and navigation are unchanged. No per-project theme or new dependency. This first increment does not replace module-specific styling; visual qualification and local crash tests are still required.

@@ -7,6 +7,7 @@ const tokens = {
 };
 
 test('BO login, authenticated dashboard and logout', async ({ page }) => {
+	await page.emulateMedia({ colorScheme: 'light' });
 	let loginCalls = 0;
 	let meCalls = 0;
 	let logoutCalls = 0;
@@ -36,6 +37,19 @@ test('BO login, authenticated dashboard and logout', async ({ page }) => {
 	await page.getByRole('button', { name: 'Se connecter' }).click();
 	await expect(page).toHaveURL(/\/dashboard$/);
 	await expect(page.getByText('Administrateur #7')).toBeVisible();
+	await expect(page.locator('.bo-sidebar')).toHaveCSS('background-color', 'rgb(7, 7, 7)');
+	await expect(page.locator('.bo-shell')).toHaveCSS('background-color', 'rgb(244, 244, 242)');
+	await expect(page.locator('.bo-nav a[aria-current="page"]')).toHaveCSS(
+		'background-color',
+		'rgb(57, 57, 57)'
+	);
+	await page.emulateMedia({ colorScheme: 'dark' });
+	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+	await expect(page.locator('.bo-shell')).toHaveCSS('background-color', 'rgb(17, 17, 17)');
+	await expect(page.locator('.bo-topbar')).toHaveCSS('background-color', 'rgb(25, 25, 25)');
+	await expect(page.getByText('Administrateur #7')).toBeVisible();
+	await page.emulateMedia({ colorScheme: 'light' });
+	await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 	expect(loginCalls).toBe(1);
 	expect(meCalls).toBeGreaterThanOrEqual(2);
 	await page.getByRole('button', { name: 'Menu administrateur' }).click();
