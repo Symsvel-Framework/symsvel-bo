@@ -26,6 +26,9 @@ expect 0 C "$url" "$target"
 expect 0 C "$url:8443" /srv/qualification/interface
 expect 1 C https://api.example.com "$target" 'Configure PUBLIC_API_URL'
 expect 1 fr https://API.EXAMPLE.COM "$target" 'Configurer PUBLIC_API_URL'
+expect 1 C https://api.example.com. "$target" 'Configure PUBLIC_API_URL'
+expect 1 C https://api..qualification.test "$target" 'Configure PUBLIC_API_URL'
+expect 1 de https://api.example.com "$target" 'Configure PUBLIC_API_URL'
 expect 1 C https://example.net "$target" 'Configure PUBLIC_API_URL'
 expect 1 C '' "$target" 'Configure PUBLIC_API_URL'
 expect 1 C http://api.qualification.test "$target" 'Configure PUBLIC_API_URL'

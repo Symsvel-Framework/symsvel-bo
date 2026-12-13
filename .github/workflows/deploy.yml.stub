@@ -43,7 +43,7 @@ jobs:
           host=${BASH_REMATCH[1],,}
           port=${BASH_REMATCH[3]}
           case "$host" in
-            example.com|*.example.com|example.net|*.example.net|example.org|*.example.org|*.example|localhost) api_error ;;
+            *.|*..*|example.com|*.example.com|example.net|*.example.net|example.org|*.example.org|*.example|localhost) api_error ;;
           esac
           if [[ -n "$port" ]] && (( 10#$port < 1 || 10#$port > 65535 )); then
             api_error
