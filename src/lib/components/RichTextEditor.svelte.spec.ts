@@ -91,7 +91,9 @@ describe('native RichTextEditor', () => {
 			allowSource: true
 		});
 		await screen.getByRole('button', { name: 'HTML source' }).click();
-		await expect.element(screen.getByRole('textbox', { name: 'HTML content' })).toHaveValue('<p>Hello</p>');
+		await expect
+			.element(screen.getByRole('textbox', { name: 'HTML content' }))
+			.toHaveValue('<p>Hello</p>');
 		await screen.rerender({ allowSource: false });
 		await expect.element(screen.getByRole('textbox', { name: 'HTML content' })).toBeVisible();
 		expect(screen.getByRole('button', { name: 'HTML source' }).query()).toBeNull();
