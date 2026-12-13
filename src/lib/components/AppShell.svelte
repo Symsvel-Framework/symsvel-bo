@@ -342,6 +342,22 @@
 						{/if}
 					{/if}
 				</div>
+				<div class="bo-theme-choice">
+					<Dropdown
+						value={themePreference}
+						label={t.theme}
+						options={[
+							{ value: 'system', label: t.themeSystem, icon: '◐' },
+							{ value: 'light', label: t.themeLight, icon: '☀' },
+							{ value: 'dark', label: t.themeDark, icon: '☾' }
+						]}
+						onChange={(choice) => {
+							if (!isBoThemePreference(choice)) return;
+							themePreference = choice;
+							saveBoThemePreference(choice);
+						}}
+					/>
+				</div>
 				<div class="bo-account">
 					<span>{t.administrator} #{identity.id}</span>
 					<button
@@ -374,23 +390,6 @@
 							>
 								{t.documentation}
 							</a>
-							<div class="bo-theme-choice">
-								<span>{t.theme}</span>
-								<Dropdown
-									value={themePreference}
-									label={t.theme}
-									options={[
-										{ value: 'system', label: t.themeSystem },
-										{ value: 'light', label: t.themeLight },
-										{ value: 'dark', label: t.themeDark }
-									]}
-									onChange={(choice) => {
-										if (!isBoThemePreference(choice)) return;
-										themePreference = choice;
-										saveBoThemePreference(choice);
-									}}
-								/>
-							</div>
 							<button type="button" onclick={logout}>{t.logout}</button>
 						</div>
 					{/if}

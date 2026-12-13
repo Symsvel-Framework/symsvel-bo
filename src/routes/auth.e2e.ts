@@ -86,7 +86,6 @@ test('BO login, authenticated dashboard and logout', async ({ page }) => {
 	await page.setViewportSize({ width: 1280, height: 900 });
 	expect(loginCalls).toBe(1);
 	expect(meCalls).toBeGreaterThanOrEqual(2);
-	await page.getByRole('button', { name: 'Menu administrateur' }).click();
 	const theme = page.getByRole('button', { name: 'Apparence' });
 	await expect(theme).toHaveCSS('min-height', '44px');
 	await theme.click();
@@ -95,7 +94,17 @@ test('BO login, authenticated dashboard and logout', async ({ page }) => {
 	await expect(light).toBeVisible();
 	await expect(system).toHaveCSS('background-color', 'rgb(17, 17, 17)');
 	await expect(system).toHaveCSS('color', 'rgb(255, 255, 255)');
+	await page.getByRole('option', { name: 'Sombre' }).click();
+	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+	expect(await page.evaluate(() => localStorage.getItem('symsvel.bo.theme'))).toBe('dark');
+	await theme.click();
+	await light.click();
+	await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+	expect(await page.evaluate(() => localStorage.getItem('symsvel.bo.theme'))).toBe('light');
+	await theme.click();
 	await system.click();
+	expect(await page.evaluate(() => localStorage.getItem('symsvel.bo.theme'))).toBeNull();
+	await page.getByRole('button', { name: 'Menu administrateur' }).click();
 	await page.getByRole('button', { name: 'Déconnexion' }).click();
 	await expect(page).toHaveURL(/\/login$/);
 	expect(logoutCalls).toBe(1);
@@ -159,9 +168,13 @@ test('a browser reload restores the BO session via cookie refresh', async ({ pag
 	await page.getByLabel('Mot de passe').fill('password');
 	await page.getByRole('button', { name: 'Se connecter' }).click();
 	await expect(page.getByText('Administrateur #7')).toBeVisible();
+	await page.getByRole('button', { name: 'Apparence' }).click();
+	await page.getByRole('option', { name: 'Sombre' }).click();
 	await page.reload();
 	await expect(page).toHaveURL(/\/dashboard$/);
 	await expect(page.getByText('Administrateur #7')).toBeVisible();
+	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+	await expect(page.getByRole('button', { name: 'Apparence' })).toContainText('Sombre');
 	expect(refreshCalls).toBeGreaterThanOrEqual(1);
 });
 
@@ -225,6 +238,11 @@ for (const locale of ['en-GB', 'es-ES']) {
 			await page.getByRole('button', { name: 'Sign in' }).click();
 			await expect(page).toHaveURL(/\/dashboard$/);
 			await expect(page.getByRole('button', { name: 'Main navigation' })).toBeVisible();
+			await page.getByRole('button', { name: 'Appearance' }).click();
+			await expect(page.getByRole('option', { name: 'System' })).toBeVisible();
+			await expect(page.getByRole('option', { name: 'Light' })).toBeVisible();
+			await page.getByRole('option', { name: 'Dark' }).click();
+			await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 		});
 	});
 }

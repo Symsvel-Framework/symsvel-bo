@@ -773,11 +773,17 @@ a {
 	width: 230px;
 }
 .bo-theme-choice {
-	display: grid;
-	gap: 6px;
-	padding: 8px 10px;
+	width: 148px;
+	min-width: 0;
+	flex: 0 1 148px;
 	font-size: 0.85rem;
 	color: var(--bo-text);
+}
+@media (max-width: 900px) {
+	.bo-theme-choice {
+		width: 124px;
+		flex-basis: 124px;
+	}
 }
 
 /* Shared size selector uses the same HP-style Dropdown as module filters. */
@@ -786,7 +792,7 @@ a {
 	min-width: 92px;
 }
 
-/* Host-controlled filters and account preferences use the same HP Dropdown. */
+/* Host-controlled filters and appearance preference use the native Dropdown. */
 .bo-data-table-filter-select {
 	width: min(100%, 260px);
 	min-width: 170px;
