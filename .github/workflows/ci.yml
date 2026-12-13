@@ -38,6 +38,8 @@ jobs:
             echo 'Activated project deployment workflow must be versionable.' >&2
             exit 1
           fi
+      - name: Qualify static deployment configuration guard
+        run: bash tests/fixtures/check-deploy-template.sh
       - run: npm ci
       - run: npm audit --audit-level=low
       - name: Format with repository Prettier

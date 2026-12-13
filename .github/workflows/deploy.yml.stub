@@ -14,7 +14,46 @@ jobs:
   deploy:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    env:
+      PUBLIC_API_URL: https://api.example.com
+      DEPLOY_PATH: /var/www/example/bo/
     steps:
+      - name: Validate deployment configuration
+        run: |
+          set -euo pipefail
+
+          fail() {
+            if [[ "${LC_ALL:-${LC_MESSAGES:-${LANG:-en}}}" == fr* ]]; then
+              printf '::error::%s\n' "$2" >&2
+            else
+              printf '::error::%s\n' "$1" >&2
+            fi
+            exit 1
+          }
+
+          api_error() {
+            fail 'Configure PUBLIC_API_URL with the real production HTTPS origin.' 'Configurer PUBLIC_API_URL avec l’origine HTTPS réelle de production.'
+          }
+
+          path_error() {
+            fail 'Configure DEPLOY_PATH with a dedicated absolute static publication directory.' 'Configurer DEPLOY_PATH avec un répertoire absolu dédié à la publication statique.'
+          }
+
+          [[ "${PUBLIC_API_URL:-}" =~ ^https://([A-Za-z0-9][A-Za-z0-9.-]*)(:([0-9]{1,5}))?$ ]] || api_error
+          host=${BASH_REMATCH[1],,}
+          port=${BASH_REMATCH[3]}
+          case "$host" in
+            example.com|*.example.com|example.net|*.example.net|example.org|*.example.org|*.example|localhost) api_error ;;
+          esac
+          if [[ -n "$port" ]] && (( 10#$port < 1 || 10#$port > 65535 )); then
+            api_error
+          fi
+
+          [[ "${DEPLOY_PATH:-}" =~ ^/[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)+/?$ ]] || path_error
+          case "${DEPLOY_PATH%/}/" in
+            /var/www/example/*|/var/www/|*/../*|*/./*) path_error ;;
+          esac
+
       - name: Checkout project
         uses: actions/checkout@v4
 
@@ -32,15 +71,13 @@ jobs:
 
       - name: Build static site
         run: npm run build
-        env:
-          PUBLIC_API_URL: https://api.example.com
 
       - name: Require a complete static build
         run: test -s build/index.html
 
       - name: Verify published browser API endpoint
         run: |
-          grep -RqF 'https://api.example.com' build/_app/ || {
+          grep -RqF -- "$PUBLIC_API_URL" build/_app/ || {
             echo "::error::PUBLIC_API_URL was not embedded in the Svelte browser build"
             exit 1
           }
@@ -68,4 +105,4 @@ jobs:
 
           rsync --archive --compress --delete --delay-updates \
             -e "ssh -i $RUNNER_TEMP/symsvel-ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/symsvel-ssh/known_hosts -p $SSH_PORT" \
-            build/ "$SSH_USER@$SSH_HOST:/var/www/example/bo/"
+            build/ "$SSH_USER@$SSH_HOST:${DEPLOY_PATH%/}/"
