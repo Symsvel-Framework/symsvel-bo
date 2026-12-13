@@ -262,7 +262,6 @@
 				<nav class="bo-nav" aria-label={t.modules}>
 					{#if modules.length > 0}
 						<div class="bo-nav-section">
-							<span>{t.modules}</span>
 							{#each modules as module (module.path)}
 								<a
 									class:active={active(module.path)}

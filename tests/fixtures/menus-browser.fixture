@@ -32,6 +32,8 @@ test('native shell intersects configured routes with native probes and preserves
   await expect(sidebar.getByRole('link',{name:'Configured allowed'})).toHaveCount(0);
   await expect(sidebar.locator('[data-menu-placement="shell.sidebar"]')).toHaveCount(0);
   await expect(sidebar.getByRole('link',{name:'Native allowed'})).toBeVisible();
+  await expect(sidebar.locator('.bo-nav-section > span')).toHaveCount(0);
+  await expect(sidebar.getByRole('navigation',{name:'Modules',exact:true})).toBeVisible();
   await expect(sidebar.getByRole('link',{name:'Native denied'})).toHaveCount(0);
 });
 
