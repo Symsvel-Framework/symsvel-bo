@@ -103,6 +103,23 @@ import RichTextEditor from './RichTextEditor.svelte';
 afterEach(() => setUiLanguage(null));
 
 describe('native RichTextEditor', () => {
+	it('allows vertical resizing of the visual editor without modifying the source', async () => {
+		const onChange = vi.fn();
+		const screen = render(RichTextEditor, {
+			source: '<p>Hello</p>',
+			onChange,
+			language: 'en'
+		});
+		const box = screen.getByRole('textbox', { name: 'HTML content' });
+		await expect.element(box).toBeVisible();
+		const root = box.element() as HTMLElement;
+		expect(getComputedStyle(root).resize).toBe('vertical');
+		expect(getComputedStyle(root).overflowY).toBe('auto');
+		root.style.height = '600px';
+		expect(root.getBoundingClientRect().height).toBe(600);
+		expect(root.textContent).toBe('Hello');
+		expect(onChange).not.toHaveBeenCalled();
+	});
 	it('defaults to a compact toolbar without advanced color or style commands', async () => {
 		const screen = render(RichTextEditor, {
 			source: '<p>Hello</p>',

@@ -207,7 +207,12 @@
 
 <style>
 	.editable {
+		box-sizing: border-box;
+		height: 320px;
 		min-height: 320px;
+		min-width: 0;
+		overflow: auto;
+		resize: vertical;
 		line-height: 1.5;
 		padding: 14px;
 		border: 1px solid var(--bo-border);
