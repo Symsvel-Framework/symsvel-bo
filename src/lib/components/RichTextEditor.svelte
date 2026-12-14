@@ -3,6 +3,12 @@
 	import Button from './Button.svelte';
 	import RichTextSurface from './RichTextSurface.svelte';
 	import { richTextCopy } from './rich-text-copy';
+	import {
+		projectEditorConfig,
+		resolveEditorConfig,
+		editorialStyleLabel,
+		type RichTextEditorConfig
+	} from './rich-text-config';
 
 	const uid = $props.id();
 	let {
@@ -10,6 +16,7 @@
 		onChange,
 		disabled = false,
 		allowSource = false,
+		configuration = projectEditorConfig,
 		label,
 		editorId,
 		language,
@@ -19,6 +26,7 @@
 		onChange: (value: string) => void;
 		disabled?: boolean;
 		allowSource?: boolean;
+		configuration?: RichTextEditorConfig;
 		label?: string;
 		editorId?: string;
 		language?: string | null;
@@ -33,19 +41,9 @@
 	const locale = $derived(language ?? $uiLanguage);
 	const t = $derived(richTextCopy(locale));
 	const id = $derived(editorId ?? uid + '-html');
-	const formats = [
-		['strong', 'bold'],
-		['em', 'italic'],
-		['u', 'underline'],
-		['p', 'paragraph'],
-		['h2', 'heading2'],
-		['h3', 'heading3'],
-		['h4', 'heading4'],
-		['ul', 'bulletList'],
-		['ol', 'numberedList'],
-		['blockquote', 'quote'],
-		['code', 'code']
-	] as const;
+	const config = $derived(resolveEditorConfig(configuration));
+	let textColor = $state('#000000');
+	let backgroundColor = $state('#ffff00');
 </script>
 
 <div class="rich-text">
@@ -68,17 +66,75 @@
 		</div>
 	{/if}
 	{#if visual}
-		<div class="actions" role="group" aria-label={t.toolbar}>
-			{#each formats as [tag, key] (tag)}
+		<div class="actions toolbar" role="group" aria-label={t.toolbar}>
+			{#each config.formats as [tag, key, symbol] (tag)}
 				<Button
 					variant="secondary"
+					class={'format-button format-' + tag}
 					{disabled}
+					aria-label={t[key]}
+					title={t[key]}
 					onmousedown={(event) => event.preventDefault()}
 					onclick={() => editor?.format(tag)}
 				>
-					{t[key]}
+					<span aria-hidden="true">{symbol}</span>
 				</Button>
 			{/each}
+			{#if config.textColor}
+				<div class="color-control">
+					<input type="color" aria-label={t.textColor} bind:value={textColor} {disabled} />
+					<Button
+						variant="secondary"
+						class="format-button"
+						aria-label={t.applyTextColor}
+						title={t.applyTextColor}
+						{disabled}
+						onmousedown={(event) => event.preventDefault()}
+						onclick={() => editor?.formatPresentation({ property: 'color', value: textColor })}
+					>
+						<span aria-hidden="true">A</span>
+					</Button>
+				</div>
+			{/if}
+			{#if config.backgroundColor}
+				<div class="color-control">
+					<input
+						type="color"
+						aria-label={t.backgroundColor}
+						bind:value={backgroundColor}
+						{disabled}
+					/>
+					<Button
+						variant="secondary"
+						class="format-button"
+						aria-label={t.applyBackgroundColor}
+						title={t.applyBackgroundColor}
+						{disabled}
+						onmousedown={(event) => event.preventDefault()}
+						onclick={() =>
+							editor?.formatPresentation({ property: 'background-color', value: backgroundColor })}
+					>
+						<span aria-hidden="true">▧</span>
+					</Button>
+				</div>
+			{/if}
+			{#if config.styles.length}
+				<select
+					aria-label={t.customStyle}
+					{disabled}
+					onchange={(event) => {
+						const value = event.currentTarget.value;
+						if (config.styles.some((style) => style.className === value))
+							editor?.formatPresentation({ property: 'class', value });
+						event.currentTarget.value = '';
+					}}
+				>
+					<option value="">{t.customStyle}</option>
+					{#each config.styles as style (style.className)}
+						<option value={style.className}>{editorialStyleLabel(style, locale)}</option>
+					{/each}
+				</select>
+			{/if}
 		</div>
 		<small>{t.formatHint}</small>
 		<RichTextSurface
@@ -115,6 +171,63 @@
 		align-items: center;
 		gap: 0.5rem;
 		flex-wrap: wrap;
+	}
+	.toolbar {
+		gap: 0.25rem;
+		padding: 0.375rem;
+		background: var(--bo-surface-muted);
+		border: 1px solid var(--bo-border);
+		border-radius: var(--bo-radius-control);
+	}
+	.toolbar :global(.format-button) {
+		min-width: 36px;
+		min-height: 36px;
+		padding: 0.25rem 0.5rem;
+		border-color: transparent;
+		background: transparent;
+	}
+	.toolbar :global(.format-button:hover:not(:disabled)) {
+		border-color: var(--bo-border);
+		background: var(--bo-surface);
+	}
+	.toolbar :global(.format-strong) {
+		font-weight: 800;
+	}
+	.toolbar :global(.format-em) {
+		font-style: italic;
+	}
+	.toolbar :global(.format-u) {
+		text-decoration: underline;
+	}
+	.color-control {
+		display: flex;
+		align-items: center;
+		gap: 0.25rem;
+	}
+	.color-control input {
+		width: 36px;
+		height: 36px;
+		padding: 3px;
+		border: 1px solid var(--bo-border);
+		border-radius: var(--bo-radius-control);
+		background: var(--bo-input);
+	}
+	.toolbar select {
+		min-height: 36px;
+		max-width: 100%;
+		color: var(--bo-text);
+		background: var(--bo-input);
+		border: 1px solid var(--bo-border);
+		border-radius: var(--bo-radius-control);
+		padding: 0.25rem;
+	}
+	@media (pointer: coarse) {
+		.toolbar :global(.format-button),
+		.color-control input,
+		.toolbar select {
+			min-height: 44px;
+			min-width: 44px;
+		}
 	}
 	small {
 		color: var(--bo-muted);

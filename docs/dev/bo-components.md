@@ -620,3 +620,24 @@ EN: the sole customizable visual element in this increment is the logo. In the a
 FR : le titre visuel « Modules » est supprimé de la navigation native, dont le libellé accessible FR/EN reste inchangé. Les groupes et séparateurs configurés restent intacts. EN: the native sidebar omits the visual Modules heading while retaining its FR/EN accessible name. Configured groups and separators remain unchanged.
 
 FR : le sélecteur d'apparence natif est accessible directement dans la topbar, à côté du compte, y compris sur mobile. Les trois choix Système/Clair/Sombre et leur stockage existant sont conservés sans nouvelle préférence. Les icônes sont décoratives et les libellés existants FR/EN avec fallback EN sont réutilisés. Tests de bascule, persistance après rechargement et fallback EN. EN: the native appearance selector is directly available in the top bar next to the account, including on mobile. System/Light/Dark and existing storage are preserved without adding a preference. Icons are decorative and existing FR/EN labels with EN fallback are reused. Browser checks cover switching, reload persistence and EN fallback.
+
+## Éditeur rédactionnel configurable / Configurable editorial editor
+
+FR : la barre compacte conserve les commandes natives, avec libellés accessibles FR/EN et fallback EN. Les options avancées sont masquées par défaut. Dans le projet applicatif, ajouter le fichier local non distribué `bo/src/lib/project-editor/editor.config.ts` avec un export par défaut conforme à `RichTextEditorConfig` :
+
+```ts
+import type { RichTextEditorConfig } from '../components/rich-text-config';
+
+export default {
+	formats: ['strong', 'em', 'u', 'p', 'h2', 'h3', 'ul', 'ol'],
+	textColor: true,
+	backgroundColor: true,
+	styles: [{ className: 'editorial-lead', label: { fr: 'Chapeau', en: 'Lead' } }]
+} satisfies RichTextEditorConfig;
+```
+
+Le composant accepte également `configuration?: RichTextEditorConfig` pour un usage spécifique par un module. Les styles peuvent fournir une `labelKey` du dictionnaire natif ; les libellés locaux FR/EN sont obligatoires en repli. La feuille de style facultative `bo/src/lib/project-editor/editor.css` est intégrée au build Vite, comme le fichier de configuration ; ne définir que des classes de présentation dans `.editorial-body`, par exemple `.editorial-body .editorial-lead { font-weight: 600; }`. Reporter les styles de rendu dans les feuilles de style App/Front du projet (et `.accepted-body` pour les preuves App). Ne pas utiliser de classes éditoriales pour des comportements JS, des ressources distantes ou des sélecteurs globaux. Ces fichiers locaux doivent être versionnés dans le projet et conservés lors des mises à jour natives ; reconstruire le BO. Aucun chargement de CSS depuis un contenu API. Seules les couleurs #RRGGBB de texte/fond et les classes editorial-* de la politique Contents sont acceptées ; les sélections doivent être non vides et dans un seul bloc. La désactivation d'une commande ne retire pas les styles déjà enregistrés. La configuration ne peut jamais ouvrir le mode source : celui-ci exige toujours la capacité serveur ROLE_DEV transmise par le module. Le contrat serveur Contents correspondant doit être livré avant utilisation des options avancées.
+
+EN: compact toolbar retains native commands with bilingual accessible names and English fallback. Advanced options are off by default. Create the project-owned, undistributed `bo/src/lib/project-editor/editor.config.ts` with a default export matching the example above. A module may also pass `configuration?: RichTextEditorConfig`. Styles may reference a native dictionary `labelKey`; local FR/EN fallback labels are mandatory. Optional `bo/src/lib/project-editor/editor.css` is imported at Vite build time, like the configuration. Scope presentation-only rules to `.editorial-body`, e.g. `.editorial-body .editorial-lead { font-weight: 600; }`. Mirror rendering rules in project App/Front styles (and `.accepted-body` for App evidence). Never use editorial classes for JS behavior, remote resources or global selectors. Version these local files in the project; native updates must preserve them; rebuild BO. No CSS loaded from API content. Only #RRGGBB text/background colors and editorial-* classes permitted by Contents policy are accepted; selections must be nonempty and within a single block. Hiding a command does not remove existing styling. Configuration cannot grant source access; the module must supply the server-verified ROLE_DEV capability. The matching Contents server contract must ship before advanced options are used.
+
+FR : les tests navigateur distinguent les sélecteurs de couleur et leurs boutons d'application par leurs libellés accessibles exacts. EN: browser tests distinguish color inputs and their apply buttons using exact accessible labels.
