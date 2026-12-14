@@ -113,7 +113,7 @@ describe('native RichTextEditor', () => {
 		expect(
 			screen.getByRole('button', { name: 'Bold', exact: true }).element().textContent?.trim()
 		).toBe('B');
-		expect(screen.getByLabelText('Text color').query()).toBeNull();
+		expect(screen.getByLabelText('Text color', { exact: true }).query()).toBeNull();
 		expect(screen.getByRole('combobox', { name: 'Text style' }).query()).toBeNull();
 	});
 	it('enables only configured commands and translates project styles with EN fallback', async () => {
@@ -131,8 +131,8 @@ describe('native RichTextEditor', () => {
 				]
 			}
 		});
-		await expect.element(screen.getByLabelText('Text color')).toBeVisible();
-		await expect.element(screen.getByLabelText('Background color')).toBeVisible();
+		await expect.element(screen.getByLabelText('Text color', { exact: true })).toBeVisible();
+		await expect.element(screen.getByLabelText('Background color', { exact: true })).toBeVisible();
 		await expect.element(screen.getByRole('combobox', { name: 'Text style' })).toBeVisible();
 		expect(screen.getByRole('option', { name: 'Lead' }).element()).toBeTruthy();
 		expect(screen.getByRole('option', { name: 'Forbidden' }).query()).toBeNull();
