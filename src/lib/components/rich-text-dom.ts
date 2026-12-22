@@ -1,5 +1,6 @@
 // The editor's live DOM never contains an actual href, external resource or arbitrary attribute.
 // The detached template parser is inert; allowed nodes are reconstructed individually.
+import { validEditorialClass, validEditorialColor, type RichTextFormat } from './rich-text-config';
 const tags = new Set([
 	'p',
 	'br',
@@ -18,9 +19,42 @@ const tags = new Set([
 	'pre',
 	'code',
 	'hr',
-	'a'
+	'a',
+	'span'
 ]);
 const blockTags = new Set(['p', 'ul', 'ol', 'li', 'blockquote', 'h2', 'h3', 'h4', 'pre', 'hr']);
+const classTags = new Set(['span', 'p', 'h2', 'h3', 'h4', 'blockquote', 'ul', 'ol', 'li', 'pre']);
+function canonicalClass(value: string): string | null {
+	if (value.length > 512) return null;
+	const classes = value.split(/[ \t\r\n\f]+/).filter(Boolean);
+	if (!classes.length || classes.length > 8 || !classes.every(validEditorialClass)) return null;
+	return [...new Set(classes)].join(' ');
+}
+function canonicalStyle(value: string): string | null {
+	if (value.length > 128) return null;
+	const parts = value
+		.replace(/^[ \t\r\n\f]+|[ \t\r\n\f]+$/g, '')
+		.replace(/;+$/, '')
+		.split(';');
+	const colors = new Map<string, string>();
+	for (const part of parts) {
+		const match =
+			/^[ \t\r\n\f]*(color|background-color)[ \t\r\n\f]*:[ \t\r\n\f]*(#[a-fA-F0-9]{6})[ \t\r\n\f]*$/.exec(
+				part
+			);
+		if (!match || match[0] !== part || colors.has(match[1])) return null;
+		colors.set(match[1], match[2].toLowerCase());
+	}
+	return (
+		['color', 'background-color']
+			.filter((key) => colors.has(key))
+			.map((key) => key + ': ' + colors.get(key))
+			.join('; ') || null
+	);
+}
+export type EditorialPresentation =
+	{ property: 'color' | 'background-color'; value: string } | { property: 'class'; value: string };
+
 function validHref(value: string): boolean {
 	// Reject ASCII control characters, spaces, DEL and backslashes before URL parsing.
 	for (let index = 0; index < value.length; index++) {
@@ -49,7 +83,15 @@ function copyNode(doc: Document, node: Node, toEditor: boolean): Node | null {
 	const out = doc.createElement(tag);
 	const hrefKey = toEditor ? 'href' : 'data-editorial-href';
 	for (const attr of Array.from(node.attributes)) {
-		if (tag !== 'a' || (attr.name !== hrefKey && attr.name !== 'title')) return null;
+		if (tag === 'a' && (attr.name === hrefKey || attr.name === 'title')) continue;
+		const safe =
+			attr.name === 'class' && classTags.has(tag)
+				? canonicalClass(attr.value)
+				: attr.name === 'style' && tag === 'span'
+					? canonicalStyle(attr.value)
+					: null;
+		if (safe === null) return null;
+		out.setAttribute(attr.name, safe);
 	}
 	if (tag === 'a') {
 		const href = node.getAttribute(hrefKey);
@@ -127,8 +169,19 @@ export function insertFragment(
 export function formatSelection(
 	root: HTMLElement,
 	range: Range,
-	tag: 'strong' | 'em' | 'u' | 'p' | 'ul' | 'ol' | 'h2' | 'h3' | 'h4' | 'blockquote' | 'code'
+	tag: RichTextFormat | 'span',
+	presentation?: EditorialPresentation
 ): Range | null {
+	if (
+		tag === 'span' &&
+		(!presentation ||
+			!(presentation.property === 'class'
+				? validEditorialClass(presentation.value)
+				: ['color', 'background-color'].includes(presentation.property) &&
+					validEditorialColor(presentation.value)))
+	)
+		return null;
+	if (tag !== 'span' && presentation) return null;
 	if (!rangeInside(root, range) || range.collapsed) return null;
 	const parentOf = (node: Node) => (node instanceof Element ? node : node.parentElement);
 	const start = parentOf(range.startContainer);
@@ -158,6 +211,14 @@ export function formatSelection(
 		return null;
 	const doc = root.ownerDocument;
 	const wrapper = doc.createElement(tag);
+	if (tag === 'span' && presentation) {
+		if (presentation.property === 'class') wrapper.setAttribute('class', presentation.value);
+		else
+			wrapper.setAttribute(
+				'style',
+				presentation.property + ': ' + presentation.value.toLowerCase()
+			);
+	}
 	if (tag === 'ul' || tag === 'ol') {
 		const li = doc.createElement('li');
 		li.append(fragment);

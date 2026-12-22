@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { ApiError } from '../../lib/api/client';
 	import { getProjectBrand } from '../../lib/branding';
+	import ProjectBrand from '../../lib/components/ProjectBrand.svelte';
 	import { loginBo, SecondFactorRequired } from '../../lib/api/session';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -77,9 +78,9 @@
 	<title>{t.title} | {$brandName} BO</title>
 </svelte:head>
 
-<main class="auth-shell">
+<main class="auth-shell bo-login-shell">
+	<header class="bo-login-brand"><ProjectBrand name={$brandName} /><span>BO</span></header>
 	<section class="auth-card" aria-labelledby="login-title">
-		<header><strong>{$brandName}</strong><span>BO</span></header>
 		<h1 id="login-title">{t.title}</h1>
 		<p>{t.intro}</p>
 		{#if error}<div class="alert" role="alert">{error}</div>{/if}

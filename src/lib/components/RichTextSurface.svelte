@@ -7,7 +7,8 @@
 		editorToSource,
 		rangeInside,
 		insertFragment,
-		formatSelection
+		formatSelection,
+		type EditorialPresentation
 	} from './rich-text-dom';
 
 	let {
@@ -128,6 +129,17 @@
 		return true;
 	}
 
+	export function formatPresentation(presentation: EditorialPresentation): boolean {
+		if (!root) return false;
+		const range = restoreRange();
+		if (!range) return false;
+		const next = formatSelection(root, range, 'span', presentation);
+		if (!next) return false;
+		focusRange(next);
+		publish();
+		return true;
+	}
+
 	function paste(event: ClipboardEvent): void {
 		event.preventDefault();
 		if (!root) return;
@@ -176,7 +188,7 @@
 {#if rejected}<p role="alert">{copy.visualRejected}</p>{/if}
 <div
 	id={editorId}
-	class="editable"
+	class="editable editorial-body"
 	bind:this={root}
 	use:mountEditor
 	role="textbox"
@@ -195,10 +207,16 @@
 
 <style>
 	.editable {
-		min-height: 240px;
+		box-sizing: border-box;
+		height: 320px;
+		min-height: 320px;
+		min-width: 0;
+		overflow: auto;
+		resize: vertical;
+		line-height: 1.5;
 		padding: 14px;
 		border: 1px solid var(--bo-border);
-		border-radius: 8px;
+		border-radius: var(--bo-radius-control);
 		background: var(--bo-input);
 		color: var(--bo-text);
 		overflow-wrap: anywhere;
