@@ -15,8 +15,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
-      PUBLIC_API_URL: https://api.example.com
-      DEPLOY_PATH: /var/www/example/bo/
+      PUBLIC_API_URL: ${{ vars.PUBLIC_API_URL }}
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
     steps:
       - name: Validate deployment configuration
         run: |
