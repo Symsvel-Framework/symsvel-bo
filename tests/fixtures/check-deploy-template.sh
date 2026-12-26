@@ -42,10 +42,11 @@ expect 1 C "$url" /srv/qualification/../interface 'Configure DEPLOY_PATH'
 expect 1 C "$url" /srv/qualification/./interface 'Configure DEPLOY_PATH'
 expect 1 C "$url" /srv/qualification//interface 'Configure DEPLOY_PATH'
 expect 1 C "$url" '/srv/qualification/interface;bad' 'Configure DEPLOY_PATH'
-default_url=$(awk '/^      PUBLIC_API_URL: / { print $2 }' "$stub")
-default_path=$(awk '/^      DEPLOY_PATH: / { print $2 }' "$stub")
-expect 1 C "$default_url" "$default_path" 'Configure PUBLIC_API_URL'
-expect 1 C "$url" "$default_path" 'Configure DEPLOY_PATH'
+grep -Fxq '      PUBLIC_API_URL: ${{ vars.PUBLIC_API_URL }}' "$stub"
+grep -Fxq '      DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}' "$stub"
+# Missing GitHub variables resolve to empty strings and must stop before checkout.
+expect 1 C '' '' 'Configure PUBLIC_API_URL'
+expect 1 C "$url" '' 'Configure DEPLOY_PATH'
 grep -Fq -- 'grep -RqF -- "$PUBLIC_API_URL" build/_app/' "$stub"
 grep -Fq -- 'build/ "$SSH_USER@$SSH_HOST:${DEPLOY_PATH%/}/"' "$stub"
 printf '%s\n' 'Static deployment template checks passed / Contrôles du modèle CD statique réussis.'
