@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
+  project-qualification:
     # The framework repository has its own integration CI; projects qualify their code.
     if: github.repository != 'Symsvel-Framework/symsvel-bo'
     runs-on: ubuntu-24.04
