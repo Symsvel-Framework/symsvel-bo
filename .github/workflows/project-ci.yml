@@ -1,0 +1,36 @@
+name: Project CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    # The framework repository has its own integration CI; projects qualify their code.
+    if: github.repository != 'Symsvel-Framework/symsvel-bo'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=low
+      - run: npx playwright install --with-deps chromium
+      - run: npm run qa
+      - name: Verify deployable static build
+        run: |
+          test -f build/index.html
+          test -f build/.htaccess
+          test -f build/robots.txt
