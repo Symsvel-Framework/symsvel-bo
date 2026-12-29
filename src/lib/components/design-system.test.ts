@@ -19,7 +19,7 @@ describe('BO Design System cross-version CSS contract', () => {
 			/:root \.bo-content \.panel:not\(\.bo-panel\) \.module-group summary\s*\{[\s\S]*?background:\s*var\(--bo-surface-muted\);/
 		);
 		expect(css).toMatch(
-			/:root \.bo-content \.panel:not\(\.bo-panel\)\s+:is\(\s*input:not\(\[type='checkbox'\]\)[\s\S]*?background:\s*var\(--bo-input\);/
+			/:root\s+\.bo-content\s+\.panel:not\(\.bo-panel\)\s+:is\(\s*input:not\(\[type='checkbox'\]\)[^{}]*\):not\(\.bo-control\)\s*\{[^}]*background:\s*var\(--bo-input\);[^}]*border-color:\s*var\(--bo-input-border\);/
 		);
 	});
 	it('never applies the old module panel bridge to public authentication screens', () => {
