@@ -929,7 +929,9 @@ a {
 :root .bo-content .panel:not(.bo-panel) .setting {
 	border-color: var(--bo-border);
 }
-:root .bo-content .panel:not(.bo-panel)
+:root
+	.bo-content
+	.panel:not(.bo-panel)
 	:is(input:not([type='checkbox']):not([type='radio']), select, textarea):not(.bo-control) {
 	background: var(--bo-input);
 	color: var(--bo-text);
@@ -1250,17 +1252,17 @@ a {
 }
 :where(
 	input.bo-control:not(
-		[type='checkbox'],
-		[type='radio'],
-		[type='file'],
-		[type='range'],
-		[type='color'],
-		[type='button'],
-		[type='submit'],
-		[type='reset'],
-		[type='image'],
-		[type='hidden']
-	),
+			[type='checkbox'],
+			[type='radio'],
+			[type='file'],
+			[type='range'],
+			[type='color'],
+			[type='button'],
+			[type='submit'],
+			[type='reset'],
+			[type='image'],
+			[type='hidden']
+		),
 	select.bo-control,
 	textarea.bo-control
 ) {
