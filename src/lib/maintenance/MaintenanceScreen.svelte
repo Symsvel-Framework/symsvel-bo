@@ -18,7 +18,10 @@
 </svelte:head>
 
 <main class="maintenance-screen">
-	<section class="maintenance-card bo-panel bo-stack bo-u-gap-3" aria-labelledby="maintenance-title">
+	<section
+		class="maintenance-card bo-panel bo-stack bo-u-gap-3"
+		aria-labelledby="maintenance-title"
+	>
 		<img src={favicon} alt="" width="56" height="56" />
 		<strong>{maintenanceBrandName}</strong>
 		<h1 class="bo-page-title" id="maintenance-title">{title}</h1>

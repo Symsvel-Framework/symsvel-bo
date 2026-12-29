@@ -77,7 +77,6 @@ FR : choisir une seule variante de largeur. La largeur du shell `--bo-content-ma
 
 EN: choose a single width variant. The shell's `--bo-content-max-width` remains the upper limit; embedded Settings panels must not impose a page width. Headings retain their semantic tags and translations.
 
-
 - `bo-stack` : disposition verticale, espace par défaut 12 px / Vertical layout, default 12 px gap.
 - `bo-cluster` : disposition horizontale avec retour à la ligne, centrée sur l'axe secondaire / Wrapping horizontal layout, cross-axis centered.
 - `bo-grid` : grille responsive sans nombre fixe de colonnes ; largeur cible via `--bo-grid-min` (16 rem) / Responsive grid without a fixed column count; target width via `--bo-grid-min` (16 rem).
