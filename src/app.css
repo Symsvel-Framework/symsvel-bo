@@ -101,6 +101,7 @@
 	--bo-text: #111111;
 	--bo-muted: #666666;
 	--bo-border: #c9c9c5;
+	--bo-input-border: #858581;
 	--bo-primary: #111111;
 	--bo-primary-contrast: #ffffff;
 	--bo-focus: #2457d6;
@@ -128,6 +129,7 @@
 	--bo-text: #f0f0f0;
 	--bo-muted: #b9b9b9;
 	--bo-border: #525252;
+	--bo-input-border: #808080;
 	--bo-primary: #ededed;
 	--bo-primary-contrast: #111111;
 	--bo-focus: #91b4ff;
@@ -156,6 +158,7 @@
 		--bo-text: #f0f0f0;
 		--bo-muted: #b9b9b9;
 		--bo-border: #525252;
+		--bo-input-border: #808080;
 		--bo-primary: #ededed;
 		--bo-primary-contrast: #111111;
 		--bo-focus: #91b4ff;
@@ -278,7 +281,7 @@ a:hover {
 }
 .form input {
 	width: 100%;
-	border: 1px solid var(--bo-border);
+	border: 1px solid var(--bo-input-border);
 	border-radius: var(--bo-radius-control);
 	padding: var(--bo-space-3) var(--bo-space-4);
 	min-height: var(--bo-control-height);
@@ -320,11 +323,6 @@ a:hover {
 	display: grid;
 	grid-template-columns: var(--bo-sidebar-width) minmax(0, 1fr);
 }
-.bo-sidebar {
-	padding: var(--bo-space-6) var(--bo-space-4);
-	background: var(--bo-sidebar);
-	color: var(--bo-sidebar-text);
-}
 .bo-brand {
 	color: var(--bo-sidebar-brand);
 	font-size: var(--bo-font-size-lg);
@@ -332,11 +330,6 @@ a:hover {
 }
 .bo-main {
 	min-width: 0;
-}
-.bo-topbar {
-	height: var(--bo-topbar-height);
-	background: var(--bo-surface);
-	border-bottom: 1px solid var(--bo-border);
 }
 .bo-content {
 	width: 100%;
@@ -359,12 +352,6 @@ a:hover {
 	color: var(--bo-muted);
 }
 
-.bo-topbar {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	padding: 0 var(--bo-space-6);
-}
 .bo-topbar > button,
 .bo-system-alerts > button,
 .bo-account > button {
@@ -381,6 +368,8 @@ a:hover {
 	background: var(--bo-bg);
 }
 .bo-sidebar {
+	background: var(--bo-sidebar);
+	color: var(--bo-sidebar-text);
 	position: sticky;
 	top: 0;
 	height: 100vh;
@@ -454,6 +443,12 @@ a:hover {
 	grid-template-rows: var(--bo-topbar-height) minmax(0, 1fr);
 }
 .bo-topbar {
+	height: var(--bo-topbar-height);
+	background: var(--bo-surface);
+	border-bottom: 1px solid var(--bo-border);
+	display: flex;
+	align-items: center;
+	padding: 0 var(--bo-space-6);
 	position: sticky;
 	top: 0;
 	z-index: 10;
@@ -515,7 +510,7 @@ a:hover {
 }
 .bo-account-menu {
 	right: 0;
-	width: 200px;
+	width: 230px;
 	display: grid;
 	gap: var(--bo-space-1);
 }
@@ -570,10 +565,6 @@ a:hover {
 	background: var(--bo-danger);
 	color: var(--bo-danger-contrast);
 }
-.bo-button:disabled {
-	cursor: not-allowed;
-	opacity: var(--bo-disabled-opacity);
-}
 .bo-button:focus-visible {
 	outline: var(--bo-focus-width) solid var(--bo-focus);
 	outline-offset: var(--bo-focus-offset);
@@ -612,7 +603,7 @@ a:hover {
 	min-width: 0;
 	padding: var(--bo-space-3) var(--bo-space-4);
 	min-height: var(--bo-control-height);
-	border: 1px solid var(--bo-border);
+	border: 1px solid var(--bo-input-border);
 	border-radius: var(--bo-radius-control);
 	font: inherit;
 }
@@ -666,12 +657,6 @@ a:hover {
 .bo-data-table-filter {
 	display: grid;
 	gap: var(--bo-space-1-25);
-}
-.bo-data-table-filter input {
-	border: 1px solid var(--bo-border);
-	border-radius: var(--bo-radius-control);
-	padding: var(--bo-space-2-5) var(--bo-space-3);
-	font: inherit;
 }
 .bo-pagination {
 	display: flex;
@@ -768,9 +753,9 @@ a:hover {
 }
 .bo-data-table-filter input {
 	min-height: var(--bo-control-height);
-	background: var(--bo-input);
-	color: var(--bo-text);
-	border: 1px solid var(--bo-border);
+	border-radius: var(--bo-radius-control);
+	padding: var(--bo-space-2-5) var(--bo-space-3);
+	font: inherit;
 }
 
 :root {
@@ -816,15 +801,11 @@ a {
 .bo-data-table-filter input {
 	background: var(--bo-input);
 	color: var(--bo-text);
-	border: 1px solid var(--bo-border);
+	border: 1px solid var(--bo-input-border);
 }
 :where(input, select, textarea, button, a):focus-visible {
 	outline: var(--bo-focus-width) solid var(--bo-focus);
 	outline-offset: var(--bo-focus-offset);
-}
-.bo-sidebar {
-	background: var(--bo-sidebar);
-	color: var(--bo-sidebar-text);
 }
 .bo-nav a,
 .bo-nav-loading {
@@ -887,9 +868,6 @@ a {
 .bo-topbar .bo-account-menu > button:hover {
 	background: var(--bo-surface-muted);
 }
-.bo-account-menu {
-	width: 230px;
-}
 .bo-theme-choice {
 	width: 148px;
 	min-width: 0;
@@ -925,37 +903,39 @@ a {
  * Their scoped ".panel { background: white }" rules must not win over the
  * host's current dark palette when only the BO is updated.
  * Keep the scope under .bo-content so public authentication is unaffected.
+ * Opt-in public panels and controls do not need this legacy override.
  */
-:root .bo-content .panel {
+:root .bo-content .panel:not(.bo-panel) {
 	background-color: var(--bo-surface);
 	color: var(--bo-text);
 	border-color: var(--bo-border);
 }
-:root .bo-content .panel .module-group {
+:root .bo-content .panel:not(.bo-panel) .module-group {
 	color: var(--bo-text);
 	border-color: var(--bo-border);
 }
-:root .bo-content .panel .module-group summary {
+:root .bo-content .panel:not(.bo-panel) .module-group summary {
 	background: var(--bo-surface-muted);
 	color: var(--bo-text);
 }
-:root .bo-content .panel .module-group summary:is(:hover, :focus-visible) {
+:root .bo-content .panel:not(.bo-panel) .module-group summary:is(:hover, :focus-visible) {
 	background: var(--bo-surface);
 }
-:root .bo-content .panel .module-group summary small,
+:root .bo-content .panel:not(.bo-panel) .module-group summary small,
 :root .bo-content :is(.page-heading, .heading) p {
 	color: var(--bo-muted);
 }
-:root .bo-content .panel .module-group[open] summary,
-:root .bo-content .panel .setting {
+:root .bo-content .panel:not(.bo-panel) .module-group[open] summary,
+:root .bo-content .panel:not(.bo-panel) .setting {
 	border-color: var(--bo-border);
 }
-:root .bo-content .panel :is(input:not([type='checkbox']):not([type='radio']), select, textarea) {
+:root .bo-content .panel:not(.bo-panel)
+	:is(input:not([type='checkbox']):not([type='radio']), select, textarea):not(.bo-control) {
 	background: var(--bo-input);
 	color: var(--bo-text);
-	border-color: var(--bo-border);
+	border-color: var(--bo-input-border);
 }
-:root .bo-content .panel :is(input, textarea)::placeholder {
+:root .bo-content .panel:not(.bo-panel) :is(input, textarea):not(.bo-control)::placeholder {
 	color: var(--bo-muted);
 }
 
@@ -1245,6 +1225,61 @@ a {
 }
 :where(.bo-panel.bo-panel-muted) {
 	background: var(--bo-surface-muted);
+}
+
+/* Opt-in native forms. Keep controls and layout independently composable. */
+:where(.bo-form) {
+	display: grid;
+	gap: var(--bo-space-3);
+	min-width: 0;
+}
+:where(.bo-label) {
+	font-size: var(--bo-font-size-label);
+	font-weight: var(--bo-font-weight-action);
+}
+:where(.bo-field-hint) {
+	color: var(--bo-muted);
+	font-size: var(--bo-font-size-sm);
+}
+:where(.bo-fieldset) {
+	min-width: 0;
+	margin: 0;
+	padding: var(--bo-space-3);
+	border: 1px solid var(--bo-border);
+	border-radius: var(--bo-radius-surface);
+}
+:where(
+	input.bo-control:not(
+		[type='checkbox'],
+		[type='radio'],
+		[type='file'],
+		[type='range'],
+		[type='color'],
+		[type='button'],
+		[type='submit'],
+		[type='reset'],
+		[type='image'],
+		[type='hidden']
+	),
+	select.bo-control,
+	textarea.bo-control
+) {
+	width: 100%;
+	min-width: 0;
+	min-height: var(--bo-control-height);
+	padding: var(--bo-space-3) var(--bo-space-4);
+	border: 1px solid var(--bo-input-border);
+	border-radius: var(--bo-radius-control);
+	background: var(--bo-input);
+	color: var(--bo-text);
+	font: inherit;
+}
+:where(input.bo-control, textarea.bo-control)::placeholder {
+	color: var(--bo-muted);
+}
+:where(.bo-control:disabled) {
+	opacity: var(--bo-disabled-opacity);
+	cursor: not-allowed;
 }
 
 .bo-u-gap-0 {

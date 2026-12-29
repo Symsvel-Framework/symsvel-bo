@@ -38,6 +38,44 @@ describe('Public BO CSS layout contract', () => {
 			panel.style.setProperty('--bo-space-4', '28px');
 			expect(getComputedStyle(panel).gap).toBe('28px');
 		});
+
+		it(`keeps legacy panels compatible without overriding opt-in controls in ${theme}`, () => {
+			document.documentElement.dataset.theme = theme;
+			const host = mount('bo-content');
+			host.innerHTML = `
+				<style>.legacy-demo { background-color: white; color: black; }</style>
+				<section class="panel legacy-demo">
+					<form class="bo-form">
+						<label class="bo-label"><input class="bo-control" /></label>
+						<textarea class="bo-control" disabled></textarea>
+						<input type="checkbox" class="bo-control" />
+					</form>
+				</section>
+				<section class="panel bo-panel bo-panel-muted"></section>
+			`;
+			const legacy = host.querySelector<HTMLElement>('.legacy-demo')!;
+			const panel = host.querySelector<HTMLElement>('.bo-panel')!;
+			const form = host.querySelector<HTMLFormElement>('form')!;
+			const input = host.querySelector<HTMLInputElement>('input')!;
+			const textarea = host.querySelector<HTMLTextAreaElement>('textarea')!;
+			const checkbox = host.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+			expect(getComputedStyle(legacy).backgroundColor).toBe(
+				theme === 'light' ? 'rgb(255, 255, 255)' : 'rgb(25, 25, 25)'
+			);
+			expect(getComputedStyle(panel).backgroundColor).toBe(
+				theme === 'light' ? 'rgb(250, 250, 248)' : 'rgb(34, 34, 34)'
+			);
+			expect(getComputedStyle(form).display).toBe('grid');
+			expect(getComputedStyle(input).minHeight).toBe('44px');
+			expect(getComputedStyle(input).borderRadius).toBe('4px');
+			expect(getComputedStyle(input).borderTopColor).toBe(
+				theme === 'light' ? 'rgb(133, 133, 129)' : 'rgb(128, 128, 128)'
+			);
+			expect(getComputedStyle(textarea).cursor).toBe('not-allowed');
+			expect(getComputedStyle(checkbox).minHeight).not.toBe('44px');
+			host.style.setProperty('--bo-input-border', 'rgb(1, 2, 3)');
+			expect(getComputedStyle(input).borderTopColor).toBe('rgb(1, 2, 3)');
+		});
 	}
 
 	it('wraps horizontal clusters and adapts grids to narrow containers', () => {
