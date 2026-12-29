@@ -27,7 +27,10 @@ describe('BO Design System cross-version CSS contract', () => {
 	});
 });
 
-const devGuide = readFileSync(new URL('../../../docs/dev/bo-components.md', import.meta.url), 'utf8');
+const devGuide = readFileSync(
+	new URL('../../../docs/dev/bo-components.md', import.meta.url),
+	'utf8'
+);
 const publishedGuide = readFileSync(
 	new URL('../../../docs/guides/06-reference/05-design-system-bo.md', import.meta.url),
 	'utf8'

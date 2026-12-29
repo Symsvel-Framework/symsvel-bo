@@ -56,6 +56,7 @@ d'une option visuelle.
 `Badge`, `Tabs` ou `Accordion` : ne pas documenter de props fictives.
 
 <!-- bo-design-system:start -->
+
 ## Design system BO : règles CSS et variables / BO Design System: CSS rules and variables
 
 FR : le BO fournit une fondation CSS native, inspirée du principe des classes composables, sans Bootstrap ni dépendance UI. Les composants Svelte existants restent la référence pour les interactions (Button, Dropdown, DataTable, Modal, etc.). Les classes publiques ci-dessous sont explicites, optionnelles, et indépendantes du métier. Elles ne remplacent ni les composants interactifs ni les ACL. Pour un module, utiliser d'abord les classes publiques, puis des règles CSS locales fondées sur les mêmes variables si nécessaire. Ne pas redéfinir la palette à la racine d'un module.
