@@ -78,6 +78,37 @@ describe('Public BO CSS layout contract', () => {
 		});
 	}
 
+	it('composes page widths, hierarchy and responsive overrides without affecting the host shell', () => {
+		const host = mount('bo-content');
+		host.style.width = '280px';
+		host.innerHTML = `
+			<section class="bo-page">
+				<header class="bo-page-heading">
+					<h1 class="bo-page-title">Title</h1>
+					<p class="bo-page-description">Description</p>
+				</header>
+				<h2 class="bo-section-title">Section</h2>
+			</section>
+		`;
+		const page = host.querySelector<HTMLElement>('.bo-page')!;
+		const title = host.querySelector<HTMLElement>('.bo-page-title')!;
+		const heading = host.querySelector<HTMLElement>('.bo-page-heading')!;
+		expect(getComputedStyle(page).maxWidth).toBe('1200px');
+		expect(page.scrollWidth).toBeLessThanOrEqual(host.clientWidth);
+		expect(getComputedStyle(heading).gap).toBe('8px');
+		expect(getComputedStyle(title).marginBlockStart).toBe('0px');
+		page.classList.add('bo-page-wide');
+		expect(getComputedStyle(page).maxWidth).toBe('1440px');
+		page.classList.replace('bo-page-wide', 'bo-page-full');
+		expect(getComputedStyle(page).maxWidth).toBe('none');
+		page.classList.remove('bo-page-full');
+		page.style.setProperty('--bo-page-max-width', '160px');
+		page.style.setProperty('--bo-page-title-size', '30px');
+		expect(getComputedStyle(page).maxWidth).toBe('160px');
+		expect(getComputedStyle(title).fontSize).toBe('30px');
+		expect(getComputedStyle(host).maxWidth).toBe('1500px');
+	});
+
 	it('wraps horizontal clusters and adapts grids to narrow containers', () => {
 		const cluster = mount('bo-cluster bo-u-between');
 		const style = getComputedStyle(cluster);

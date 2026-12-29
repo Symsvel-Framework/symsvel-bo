@@ -46,20 +46,22 @@
 
 <svelte:head><title>{t.dashboard} | {$brandName} BO</title></svelte:head>
 
-<section class="welcome">
-	<h1>{t.dashboard}</h1>
-	<p>{t.session}</p>
-	<section aria-label={t.modules} class="modules">
-		<h2>{t.modules}</h2>
-		<p>{t.detected}: {shell.detectedModules}</p>
+<section class="dashboard bo-page bo-stack bo-u-gap-6">
+	<header class="bo-page-heading">
+		<h1 class="bo-page-title">{t.dashboard}</h1>
+		<p class="bo-page-description">{t.session}</p>
+	</header>
+	<section aria-label={t.modules} class="modules bo-stack bo-u-gap-3">
+		<h2 class="bo-section-title">{t.modules}</h2>
+		<p class="bo-page-description">{t.detected}: {shell.detectedModules}</p>
 		{#if shell.modulesPending}
 			<p role="status">{t.loading}</p>
 		{:else if modules.length === 0}
 			<p role="status">{shell.detectedModules === 0 ? t.missingBuild : t.unavailable}</p>
 		{:else}
-			<div class="module-cards">
+			<div class="module-cards bo-grid">
 				{#each modules as module (module.path)}
-					<a href={resolve(module.path.slice(1) as Path)} class="module-card">
+					<a href={resolve(module.path.slice(1) as Path)} class="module-card bo-panel bo-u-p-5">
 						{module.label[language]}
 					</a>
 				{/each}
@@ -69,38 +71,16 @@
 </section>
 
 <style>
-	.welcome {
-		min-height: 0;
-		display: block;
+	.dashboard {
 		text-align: left;
-	}
-	.welcome h1 {
-		font-size: clamp(1.75rem, 4vw, 3rem);
-		letter-spacing: -0.045em;
-		line-height: 1.2;
-	}
-	.modules {
-		margin: 32px 0 0;
-		width: 100%;
-		text-align: left;
-	}
-	.modules h2 {
-		font-size: 1.15rem;
 	}
 	.module-cards {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-		gap: 14px;
+		--bo-grid-min: 220px;
 	}
 	.module-card {
 		display: block;
-		border: 1px solid var(--bo-border);
-		background: var(--bo-surface);
-		padding: 20px;
-		border-radius: var(--bo-radius-surface);
-		font-weight: 700;
+		font-weight: var(--bo-font-weight-bold);
 		text-decoration: none;
-		color: var(--bo-text);
 	}
 	.module-card:hover,
 	.module-card:focus-visible {

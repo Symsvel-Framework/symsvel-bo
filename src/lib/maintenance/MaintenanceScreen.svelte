@@ -18,11 +18,14 @@
 </svelte:head>
 
 <main class="maintenance-screen">
-	<section class="maintenance-card" aria-labelledby="maintenance-title">
+	<section
+		class="maintenance-card bo-panel bo-stack bo-u-gap-3"
+		aria-labelledby="maintenance-title"
+	>
 		<img src={favicon} alt="" width="56" height="56" />
 		<strong>{maintenanceBrandName}</strong>
-		<h1 id="maintenance-title">{title}</h1>
-		<p>{description}</p>
+		<h1 class="bo-page-title" id="maintenance-title">{title}</h1>
+		<p class="bo-page-description">{description}</p>
 		<p role="status">{checking}</p>
 	</section>
 </main>
@@ -32,30 +35,24 @@
 		min-height: 100dvh;
 		display: grid;
 		place-items: center;
-		padding: 24px;
-		background: var(--bo-bg, #f3f5f8);
-		color: var(--bo-text, #18202b);
+		padding: var(--bo-space-6);
+		background: var(--bo-bg);
+		color: var(--bo-text);
 	}
 	.maintenance-card {
-		width: min(100%, 520px);
-		padding: clamp(24px, 6vw, 48px);
+		width: min(100%, var(--bo-maintenance-card-width));
+		padding: clamp(var(--bo-space-6), 6vw, var(--bo-space-12));
 		text-align: center;
-		background: var(--bo-surface, white);
-		border: 1px solid var(--bo-border, #e2e7ee);
-		border-radius: 16px;
-	}
-	h1 {
-		font-size: clamp(1.6rem, 5vw, 2.4rem);
-	}
-	p {
-		line-height: 1.6;
 	}
 	img {
 		display: block;
-		margin: 0 auto 12px;
+		width: var(--bo-maintenance-logo-size);
+		height: var(--bo-maintenance-logo-size);
+		margin-inline: auto;
 	}
 	[role='status'] {
-		color: var(--bo-muted, #667085);
-		font-size: 0.9rem;
+		margin: 0;
+		color: var(--bo-muted);
+		font-size: var(--bo-font-size-account);
 	}
 </style>

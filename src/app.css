@@ -43,6 +43,10 @@
 	--bo-sidebar-width: 260px;
 	--bo-topbar-height: 78px;
 	--bo-content-max-width: 1500px;
+	--bo-page-max-width: 1200px;
+	--bo-page-wide-max-width: 1440px;
+	--bo-maintenance-card-width: 520px;
+	--bo-maintenance-logo-size: 56px;
 	--bo-grid-min: 16rem;
 	--bo-dropdown-option-height: 42px;
 	--bo-dropdown-menu-max-height: 320px;
@@ -69,6 +73,8 @@
 	--bo-font-size-2xl: 2rem;
 	--bo-line-height: 1.55;
 	--bo-font-size-title: 1.45rem;
+	--bo-page-title-size: clamp(1.5rem, 3vw, 2rem);
+	--bo-page-title-tracking: -0.025em;
 	--bo-font-size-label: 0.82rem;
 	--bo-font-size-filter-label: 0.78rem;
 	--bo-font-size-nav: 0.92rem;
@@ -1199,6 +1205,43 @@ a {
 }
 
 /* Public, opt-in module layout rules. Primitives retain their Svelte contracts. */
+:where(.bo-page) {
+	width: 100%;
+	min-width: 0;
+	max-width: var(--bo-page-max-width);
+	margin-inline: auto;
+}
+:where(.bo-page.bo-page-wide) {
+	max-width: var(--bo-page-wide-max-width);
+}
+:where(.bo-page.bo-page-full) {
+	max-width: none;
+}
+:where(.bo-page-heading) {
+	display: grid;
+	gap: var(--bo-space-2);
+	min-width: 0;
+}
+:where(.bo-page-title) {
+	margin: 0;
+	font-size: var(--bo-page-title-size);
+	font-weight: var(--bo-font-weight-bold);
+	line-height: var(--bo-line-height-tight);
+	letter-spacing: var(--bo-page-title-tracking);
+	overflow-wrap: anywhere;
+}
+:where(.bo-page-description) {
+	margin: 0;
+	color: var(--bo-muted);
+	line-height: var(--bo-line-height);
+}
+:where(.bo-section-title) {
+	margin: 0;
+	font-size: var(--bo-font-size-lg);
+	font-weight: var(--bo-font-weight-medium);
+	line-height: var(--bo-line-height-tight);
+	overflow-wrap: anywhere;
+}
 :where(.bo-stack) {
 	display: flex;
 	flex-direction: column;
