@@ -156,108 +156,108 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 14px;
+		gap: var(--bo-space-3-5);
 		width: 100%;
-		min-height: var(--bo-control-height, 44px);
-		padding: 0 14px;
-		border: 1px solid var(--bo-border, #b8c1cc);
-		border-radius: var(--bo-radius-control, 4px);
-		background: var(--bo-input, #fff);
-		color: var(--bo-text, #0f2a38);
+		min-height: var(--bo-control-height);
+		padding: 0 var(--bo-space-3-5);
+		border: 1px solid var(--bo-border);
+		border-radius: var(--bo-radius-control);
+		background: var(--bo-input);
+		color: var(--bo-text);
 		cursor: pointer;
 		text-align: left;
 		font: inherit;
 		transition:
-			background 120ms,
-			border-color 120ms;
+			background var(--bo-dropdown-transition),
+			border-color var(--bo-dropdown-transition);
 	}
 	.bo-dropdown__trigger:hover:not(:disabled),
 	.bo-dropdown__trigger[aria-expanded='true'] {
-		background: var(--bo-input, #fff);
-		border-color: var(--bo-primary, #111);
+		background: var(--bo-input);
+		border-color: var(--bo-primary);
 	}
 	.bo-dropdown__trigger:disabled {
-		opacity: 0.55;
+		opacity: var(--bo-disabled-opacity);
 		cursor: not-allowed;
 	}
 	.bo-dropdown__trigger:focus-visible,
 	.bo-dropdown__option:focus-visible {
-		outline: 2px solid var(--bo-focus, #1fa6a6);
-		outline-offset: 2px;
+		outline: var(--bo-focus-width) solid var(--bo-focus);
+		outline-offset: var(--bo-focus-offset);
 	}
 	.bo-dropdown__main {
 		display: inline-flex;
 		align-items: center;
-		gap: 9px;
+		gap: var(--bo-space-2-25);
 		min-width: 0;
 	}
 	.bo-dropdown__icon {
 		flex-shrink: 0;
-		font-size: 1.15rem;
-		line-height: 1;
+		font-size: var(--bo-font-size-dropdown-icon);
+		line-height: var(--bo-line-height-icon);
 	}
 	.bo-dropdown__label {
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-		font-size: 0.91rem;
-		font-weight: 500;
+		font-size: var(--bo-font-size-dropdown-label);
+		font-weight: var(--bo-font-weight-label);
 	}
 	.bo-dropdown__meta {
 		display: inline-flex;
 		align-items: center;
-		gap: 12px;
+		gap: var(--bo-space-3);
 		flex-shrink: 0;
 	}
 	.bo-dropdown__code {
-		color: var(--bo-muted, #667085);
-		font-size: 0.76rem;
-		font-weight: 800;
+		color: var(--bo-muted);
+		font-size: var(--bo-font-size-dropdown-code);
+		font-weight: var(--bo-font-weight-heavy);
 		letter-spacing: 0.04em;
 	}
 	.bo-dropdown__chevron {
-		color: var(--bo-muted, #667085);
-		font-size: 0.85rem;
+		color: var(--bo-muted);
+		font-size: var(--bo-font-size-compact);
 	}
 	.bo-dropdown__menu {
 		position: absolute;
 		z-index: 50;
-		top: calc(100% + 7px);
+		top: calc(100% + var(--bo-space-1-75));
 		right: 0;
 		min-width: 100%;
-		max-height: min(320px, 55vh);
+		max-height: min(var(--bo-dropdown-menu-max-height), 55vh);
 		overflow: auto;
-		padding: 5px;
-		border: 1px solid var(--bo-border, #b8c1cc);
-		border-radius: var(--bo-radius-control, 4px);
-		background: var(--bo-surface, #fff);
-		box-shadow: var(--bo-shadow, 0 16px 44px rgba(0, 0, 0, 0.24));
+		padding: var(--bo-space-1-25);
+		border: 1px solid var(--bo-border);
+		border-radius: var(--bo-radius-control);
+		background: var(--bo-surface);
+		box-shadow: var(--bo-shadow);
 	}
 	.bo-dropdown__option {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 14px;
+		gap: var(--bo-space-3-5);
 		width: 100%;
-		min-height: 42px;
-		padding: 9px 10px;
+		min-height: var(--bo-dropdown-option-height);
+		padding: var(--bo-space-2-25) var(--bo-space-2-5);
 		border: 0;
-		border-radius: var(--bo-radius-control, 4px);
+		border-radius: var(--bo-radius-control);
 		background: transparent;
-		color: var(--bo-text, #0f2a38);
+		color: var(--bo-text);
 		cursor: pointer;
 		font: inherit;
 		text-align: left;
 	}
 	.bo-dropdown__option:hover,
 	.bo-dropdown__option:focus-visible {
-		background: var(--bo-surface-muted, #f4f6f8);
+		background: var(--bo-surface-muted);
 	}
 	.bo-dropdown__option.active .bo-dropdown__code {
 		color: inherit;
 	}
 	.bo-dropdown__option.active {
-		color: var(--bo-primary-contrast, #fff);
-		background: var(--bo-primary, #111);
+		color: var(--bo-primary-contrast);
+		background: var(--bo-primary);
 	}
 </style>

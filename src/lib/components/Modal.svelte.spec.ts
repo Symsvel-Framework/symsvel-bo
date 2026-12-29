@@ -31,6 +31,10 @@ describe('native modal placement', () => {
 		const dialog = document.querySelector('dialog')!;
 		expect(dialog.classList.contains('drawer')).toBe(false);
 		expect(getComputedStyle(dialog).borderRadius).toBe('6px');
+		const body = dialog.querySelector<HTMLElement>('.bo-modal-body')!;
+		expect(getComputedStyle(body).paddingInlineStart).toBe('24px');
+		dialog.style.setProperty('--bo-space-6', '30px');
+		expect(getComputedStyle(body).paddingInlineStart).toBe('30px');
 		await expect.element(page.getByRole('button', { name: 'Close' })).toBeVisible();
 	});
 });

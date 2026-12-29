@@ -64,3 +64,24 @@ describe('Public BO CSS foundation', () => {
 		}
 	});
 });
+
+describe('Native primitive style tokens', () => {
+	it('uses defined host tokens rather than component-local color fallbacks', () => {
+		const tokens = new Set([...css.matchAll(/(--bo-[a-z0-9-]+):/g)].map((match) => match[1]));
+		for (const primitive of [
+			'AdminLanguageBar',
+			'Dropdown',
+			'Modal',
+			'RichTextEditor',
+			'RichTextSurface'
+		]) {
+			const source = readFileSync(new URL(`./${primitive}.svelte`, import.meta.url), 'utf8');
+			const style = source.match(/<style>([\s\S]*?)<\/style>/)?.[1];
+			expect(style, primitive).toBeDefined();
+			expect(style).not.toMatch(/#[\da-f]{3,8}\b|rgba?\(/i);
+			for (const [, token] of (style ?? '').matchAll(/var\((--bo-[a-z0-9-]+)/g)) {
+				expect(tokens.has(token), `${primitive}: ${token}`).toBe(true);
+			}
+		}
+	});
+});

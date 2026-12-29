@@ -163,26 +163,26 @@
 <style>
 	.rich-text {
 		display: grid;
-		gap: 0.75rem;
+		gap: var(--bo-space-3);
 		min-width: 0;
 	}
 	.actions {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--bo-space-2);
 		flex-wrap: wrap;
 	}
 	.toolbar {
-		gap: 0.25rem;
-		padding: 0.375rem;
+		gap: var(--bo-space-1);
+		padding: var(--bo-space-1-5);
 		background: var(--bo-surface-muted);
 		border: 1px solid var(--bo-border);
 		border-radius: var(--bo-radius-control);
 	}
 	.toolbar :global(.format-button) {
-		min-width: 36px;
-		min-height: 36px;
-		padding: 0.25rem 0.5rem;
+		min-width: var(--bo-editor-action-size);
+		min-height: var(--bo-editor-action-size);
+		padding: var(--bo-space-1) var(--bo-space-2);
 		border-color: transparent;
 		background: transparent;
 	}
@@ -191,7 +191,7 @@
 		background: var(--bo-surface);
 	}
 	.toolbar :global(.format-strong) {
-		font-weight: 800;
+		font-weight: var(--bo-font-weight-heavy);
 	}
 	.toolbar :global(.format-em) {
 		font-style: italic;
@@ -202,31 +202,31 @@
 	.color-control {
 		display: flex;
 		align-items: center;
-		gap: 0.25rem;
+		gap: var(--bo-space-1);
 	}
 	.color-control input {
-		width: 36px;
-		height: 36px;
-		padding: 3px;
+		width: var(--bo-editor-action-size);
+		height: var(--bo-editor-action-size);
+		padding: var(--bo-space-0-75);
 		border: 1px solid var(--bo-border);
 		border-radius: var(--bo-radius-control);
 		background: var(--bo-input);
 	}
 	.toolbar select {
-		min-height: 36px;
+		min-height: var(--bo-editor-action-size);
 		max-width: 100%;
 		color: var(--bo-text);
 		background: var(--bo-input);
 		border: 1px solid var(--bo-border);
 		border-radius: var(--bo-radius-control);
-		padding: 0.25rem;
+		padding: var(--bo-space-1);
 	}
 	@media (pointer: coarse) {
 		.toolbar :global(.format-button),
 		.color-control input,
 		.toolbar select {
-			min-height: 44px;
-			min-width: 44px;
+			min-height: var(--bo-touch-target);
+			min-width: var(--bo-touch-target);
 		}
 	}
 	small {
@@ -234,19 +234,19 @@
 	}
 	textarea {
 		font: inherit;
-		line-height: 1.5;
+		line-height: var(--bo-line-height-editor);
 		box-sizing: border-box;
 		width: 100%;
 		min-width: 0;
 		resize: vertical;
-		padding: 14px;
+		padding: var(--bo-space-3-5);
 		border: 1px solid var(--bo-border);
 		border-radius: var(--bo-radius-control);
 		background: var(--bo-input);
 		color: var(--bo-text);
 	}
 	textarea:focus-visible {
-		outline: 2px solid var(--bo-focus);
-		outline-offset: 2px;
+		outline: var(--bo-focus-width) solid var(--bo-focus);
+		outline-offset: var(--bo-focus-offset);
 	}
 </style>

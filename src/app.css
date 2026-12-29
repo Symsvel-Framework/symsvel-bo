@@ -5,6 +5,7 @@
 	--bo-space-unit: 4px;
 	--bo-space-0: 0px;
 	--bo-space-0-5: calc(var(--bo-space-unit) * 0.5);
+	--bo-space-0-75: calc(var(--bo-space-unit) * 0.75);
 	--bo-space-1: calc(var(--bo-space-unit) * 1);
 	--bo-space-1-25: calc(var(--bo-space-unit) * 1.25);
 	--bo-space-1-5: calc(var(--bo-space-unit) * 1.5);
@@ -15,6 +16,7 @@
 	--bo-space-3: calc(var(--bo-space-unit) * 3);
 	--bo-space-3-5: calc(var(--bo-space-unit) * 3.5);
 	--bo-space-4: calc(var(--bo-space-unit) * 4);
+	--bo-space-4-5: calc(var(--bo-space-unit) * 4.5);
 	--bo-space-5: calc(var(--bo-space-unit) * 5);
 	--bo-space-6: calc(var(--bo-space-unit) * 6);
 	--bo-space-7: calc(var(--bo-space-unit) * 7);
@@ -42,7 +44,23 @@
 	--bo-topbar-height: 78px;
 	--bo-content-max-width: 1500px;
 	--bo-grid-min: 16rem;
+	--bo-dropdown-option-height: 42px;
+	--bo-dropdown-menu-max-height: 320px;
+	--bo-modal-width: 600px;
+	--bo-drawer-width: 540px;
+	--bo-modal-max-height: 900px;
+	--bo-editor-height: 320px;
+	--bo-editor-action-size: 36px;
+	--bo-language-row-width: 420px;
+	--bo-language-row-min-width: 280px;
+	--bo-language-label-width: 180px;
+	--bo-language-label-mobile-width: 170px;
+	--bo-language-switcher-width: 260px;
 	--bo-sidebar-brand: #ffffff;
+	--bo-modal-backdrop: rgba(0, 0, 0, 0.62);
+	--bo-dropdown-transition: 120ms;
+	--bo-drawer-transition: 160ms;
+	--bo-disabled-opacity: 0.55;
 	--bo-font-size-xs: 0.75rem;
 	--bo-font-size-sm: 0.875rem;
 	--bo-font-size-base: 1rem;
@@ -63,6 +81,17 @@
 	--bo-font-weight-bold: 700;
 	--bo-font-weight-strong: 750;
 	--bo-line-height-tight: 1.15;
+	--bo-font-size-language-label: 13px;
+	--bo-font-size-language-value: 15px;
+	--bo-font-size-dropdown-icon: 1.15rem;
+	--bo-font-size-dropdown-label: 0.91rem;
+	--bo-font-size-dropdown-code: 0.76rem;
+	--bo-font-size-modal-title: 1.4rem;
+	--bo-font-size-modal-close: 1.7rem;
+	--bo-font-weight-label: 500;
+	--bo-font-weight-heavy: 800;
+	--bo-line-height-editor: 1.5;
+	--bo-line-height-icon: 1;
 	--bo-font-family:
 		Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 	--bo-bg: #f4f4f2;
@@ -275,7 +304,7 @@ a:hover {
 	cursor: pointer;
 }
 .form button:disabled {
-	opacity: 0.55;
+	opacity: var(--bo-disabled-opacity);
 	cursor: not-allowed;
 }
 .alert {
@@ -543,7 +572,7 @@ a:hover {
 }
 .bo-button:disabled {
 	cursor: not-allowed;
-	opacity: 0.55;
+	opacity: var(--bo-disabled-opacity);
 }
 .bo-button:focus-visible {
 	outline: var(--bo-focus-width) solid var(--bo-focus);
