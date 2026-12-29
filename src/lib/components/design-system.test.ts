@@ -52,6 +52,13 @@ describe('Public BO CSS foundation', () => {
 		);
 		for (const utility of utilities) expect(reference).toContain(`\`${utility}\``);
 		for (const rule of [
+			'bo-page',
+			'bo-page-wide',
+			'bo-page-full',
+			'bo-page-heading',
+			'bo-page-title',
+			'bo-page-description',
+			'bo-section-title',
 			'bo-stack',
 			'bo-cluster',
 			'bo-grid',
@@ -92,6 +99,26 @@ describe('Native primitive style tokens', () => {
 			expect(style).not.toMatch(/#[\da-f]{3,8}\b|rgba?\(/i);
 			for (const [, token] of (style ?? '').matchAll(/var\((--bo-[a-z0-9-]+)/g)) {
 				expect(tokens.has(token), `${primitive}: ${token}`).toBe(true);
+			}
+		}
+	});
+});
+
+describe('Native BO screens', () => {
+	it('consumes the host tokens without local color fallbacks', () => {
+		const tokens = new Set([...css.matchAll(/(--bo-[a-z0-9-]+):/g)].map((match) => match[1]));
+		for (const path of [
+			'../../routes/dashboard/+page.svelte',
+			'../../routes/+layout.svelte',
+			'../maintenance/MaintenanceScreen.svelte',
+			'../password/PasswordFeedback.svelte'
+		]) {
+			const source = readFileSync(new URL(path, import.meta.url), 'utf8');
+			const style = source.match(/<style>([\s\S]*?)<\/style>/)?.[1];
+			expect(style, path).toBeDefined();
+			expect(style).not.toMatch(/#[\da-f]{3,8}\b|rgba?\(/i);
+			for (const [, token] of (style ?? '').matchAll(/var\((--bo-[a-z0-9-]+)/g)) {
+				expect(tokens.has(token), `${path}: ${token}`).toBe(true);
 			}
 		}
 	});

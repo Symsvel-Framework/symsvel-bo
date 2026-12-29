@@ -103,9 +103,9 @@
 <style>
 	.maintenance-notice {
 		margin: 0;
-		padding: 12px 24px;
+		padding: var(--bo-space-3) var(--bo-space-6);
 		text-align: center;
-		background: var(--bo-surface-muted, #fff4d6);
-		color: var(--bo-text, #18202b);
+		background: var(--bo-surface-muted);
+		color: var(--bo-text);
 	}
 </style>

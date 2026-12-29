@@ -94,25 +94,25 @@
 <style>
 	.password-feedback {
 		display: grid;
-		gap: 0.4rem;
-		font-size: 0.875rem;
+		gap: var(--bo-space-1-5);
+		font-size: var(--bo-font-size-sm);
 	}
 	.password-feedback .caption {
 		margin: 0;
 		color: var(--bo-text);
-		font-weight: 600;
+		font-weight: var(--bo-font-weight-medium);
 	}
 	.requirements {
 		display: grid;
-		gap: 0.25rem;
+		gap: var(--bo-space-1);
 		padding: 0;
-		margin: 0 0 0.35rem;
+		margin: 0 0 var(--bo-space-1-5);
 		list-style: none;
 	}
 	.requirements li {
 		display: flex;
 		align-items: baseline;
-		gap: 0.45rem;
+		gap: var(--bo-space-1-75);
 		color: var(--bo-error-text);
 	}
 	.requirements li.met {
@@ -125,11 +125,11 @@
 	.strength-track {
 		display: grid;
 		grid-template-columns: repeat(4, 1fr);
-		gap: 4px;
-		height: 7px;
+		gap: var(--bo-space-1);
+		height: var(--bo-space-1-75);
 	}
 	.strength-track span {
-		border-radius: 4px;
+		border-radius: var(--bo-radius-control);
 		background: var(--bo-border);
 	}
 	.strength-track .filled {

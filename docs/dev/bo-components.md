@@ -65,6 +65,19 @@ EN: the BO provides a native, composable CSS foundation, with no Bootstrap or UI
 
 ### Règles CSS publiques / Public CSS rules
 
+- `bo-page` : page standard centrée, largeur maximale `--bo-page-max-width` (1200 px) / Centered standard page, maximum width `--bo-page-max-width` (1200 px).
+- `bo-page-wide` : variante de `bo-page` pour les écrans larges, `--bo-page-wide-max-width` (1440 px) / Wide `bo-page` variant, `--bo-page-wide-max-width` (1440 px).
+- `bo-page-full` : variante de `bo-page` utilisant toute la largeur disponible dans le shell / `bo-page` variant using all available shell width.
+- `bo-page-heading` : grille d’en-tête à espacement commun / Header grid with shared spacing.
+- `bo-page-title` : titre principal fluide, `--bo-page-title-size` et `--bo-page-title-tracking` / Fluid main title, `--bo-page-title-size` and `--bo-page-title-tracking`.
+- `bo-page-description` : description secondaire sans marge imposée / Secondary description with no imposed margin.
+- `bo-section-title` : titre de section compact / Compact section title.
+
+FR : choisir une seule variante de largeur. La largeur du shell `--bo-content-max-width` reste la limite supérieure ; les panneaux embarqués dans Settings ne doivent pas imposer une largeur de page. Les titres conservent leurs balises sémantiques et leurs traductions.
+
+EN: choose a single width variant. The shell's `--bo-content-max-width` remains the upper limit; embedded Settings panels must not impose a page width. Headings retain their semantic tags and translations.
+
+
 - `bo-stack` : disposition verticale, espace par défaut 12 px / Vertical layout, default 12 px gap.
 - `bo-cluster` : disposition horizontale avec retour à la ligne, centrée sur l'axe secondaire / Wrapping horizontal layout, cross-axis centered.
 - `bo-grid` : grille responsive sans nombre fixe de colonnes ; largeur cible via `--bo-grid-min` (16 rem) / Responsive grid without a fixed column count; target width via `--bo-grid-min` (16 rem).
@@ -149,6 +162,9 @@ Les composants natifs consomment également les variables spécialisées suivant
 FR : Dropdown, Modal (centrée et drawer), AdminLanguageBar, RichTextEditor et RichTextSurface consomment les jetons natifs pour leurs espacements, dimensions, focus et couleurs. Les valeurs par défaut préservent les tailles existantes ; les composants ne réintroduisent pas de couleur de repli locale. Le style global du BO doit être chargé, y compris dans les fixtures d'intégration. Aucune modification du comportement interactif, des traductions, des raccourcis clavier ou des droits.
 
 EN: Dropdown, Modal (centered and drawer), AdminLanguageBar, RichTextEditor and RichTextSurface consume native tokens for spacing, dimensions, focus and colors. Defaults preserve existing sizes; components do not reintroduce local fallback colors. The global BO stylesheet must be loaded, including in integration fixtures. No change to interaction behavior, translations, keyboard shortcuts or permissions.
+FR : le tableau de bord utilise les règles de page, de titre, de panneau et de grille. La maintenance autonome utilise les mêmes surfaces et le même titre, avec `--bo-maintenance-card-width` (520 px) et `--bo-maintenance-logo-size` (56 px). Les notifications de maintenance et l’indicateur de mot de passe consomment les tokens natifs. Aucun changement de logique d’authentification, de traduction ou de maintenance.
+
+EN: the dashboard uses page, heading, panel and grid rules. Standalone maintenance uses the same surfaces and heading, with `--bo-maintenance-card-width` (520 px) and `--bo-maintenance-logo-size` (56 px). Maintenance notices and password feedback use native tokens. No changes to authentication, translation or maintenance logic.
 <!-- bo-design-system:end -->
 
 ## 2. Couleurs sémantiques : pourquoi, et comment les appeler

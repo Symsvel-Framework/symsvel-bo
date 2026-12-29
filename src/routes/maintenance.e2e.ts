@@ -23,6 +23,8 @@ test('technical maintenance is standalone, polls and restores login', async ({ p
 	await page.goto('/dashboard');
 	await expect(page).toHaveURL(/\/maintenance\/?$/);
 	await expect(page.getByRole('heading', { name: 'Maintenance en cours' })).toBeVisible();
+	await expect(page.locator('.maintenance-card')).toHaveCSS('border-radius', '6px');
+	await expect(page.locator('.maintenance-card .bo-page-title')).toBeVisible();
 	expect(refreshCalls).toBe(0);
 	active = false;
 	await expect(page).toHaveURL(/\/login$/, { timeout: 15000 });
