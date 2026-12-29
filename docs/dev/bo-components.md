@@ -55,6 +55,82 @@ d'une option visuelle.
 à importer dans les modules. Il n'existe pas encore de composant public
 `Badge`, `Tabs` ou `Accordion` : ne pas documenter de props fictives.
 
+<!-- bo-design-system:start -->
+## Design system BO : règles CSS et variables / BO Design System: CSS rules and variables
+
+FR : le BO fournit une fondation CSS native, inspirée du principe des classes composables, sans Bootstrap ni dépendance UI. Les composants Svelte existants restent la référence pour les interactions (Button, Dropdown, DataTable, Modal, etc.). Les classes publiques ci-dessous sont explicites, optionnelles, et indépendantes du métier. Elles ne remplacent ni les composants interactifs ni les ACL. Pour un module, utiliser d'abord les classes publiques, puis des règles CSS locales fondées sur les mêmes variables si nécessaire. Ne pas redéfinir la palette à la racine d'un module.
+
+EN: the BO provides a native, composable CSS foundation, with no Bootstrap or UI dependency. Existing Svelte components remain the reference for interactions (Button, Dropdown, DataTable, Modal, etc.). The public classes below are explicit, opt-in and business-independent. They do not replace interactive components or ACLs. Modules should first use public classes, then local CSS rules using the same variables when needed. Do not redefine the host palette globally from a module.
+
+### Règles CSS publiques / Public CSS rules
+
+- `bo-stack` : disposition verticale, espace par défaut 12 px / Vertical layout, default 12 px gap.
+- `bo-cluster` : disposition horizontale avec retour à la ligne, centrée sur l'axe secondaire / Wrapping horizontal layout, cross-axis centered.
+- `bo-grid` : grille responsive sans nombre fixe de colonnes ; largeur cible via `--bo-grid-min` (16 rem) / Responsive grid without a fixed column count; target width via `--bo-grid-min` (16 rem).
+- `bo-panel` : surface, bordure, rayon et padding communs / Shared surface, border, radius and padding.
+- `bo-panel-muted` : modificateur de `bo-panel` pour une surface secondaire / Modifier of `bo-panel` for a secondary surface.
+
+Les utilitaires d'espacement acceptent les niveaux 0 à 8 (0 à 32 px avec le pas par défaut de 4 px). / Spacing utilities accept levels 0 through 8 (0 to 32 px with the default 4 px step).
+
+- `bo-u-gap-0`, `bo-u-gap-1`, `bo-u-gap-2`, `bo-u-gap-3`, `bo-u-gap-4`, `bo-u-gap-5`, `bo-u-gap-6`, `bo-u-gap-7`, `bo-u-gap-8` : Espacement interne flex/grid / Flex/grid gap.
+- `bo-u-p-0`, `bo-u-p-1`, `bo-u-p-2`, `bo-u-p-3`, `bo-u-p-4`, `bo-u-p-5`, `bo-u-p-6`, `bo-u-p-7`, `bo-u-p-8` : Padding sur tous les côtés / Padding on all sides.
+- `bo-u-px-0`, `bo-u-px-1`, `bo-u-px-2`, `bo-u-px-3`, `bo-u-px-4`, `bo-u-px-5`, `bo-u-px-6`, `bo-u-px-7`, `bo-u-px-8` : Padding dans l'axe inline / Inline padding.
+- `bo-u-py-0`, `bo-u-py-1`, `bo-u-py-2`, `bo-u-py-3`, `bo-u-py-4`, `bo-u-py-5`, `bo-u-py-6`, `bo-u-py-7`, `bo-u-py-8` : Padding dans l'axe block / Block padding.
+- `bo-u-mt-0`, `bo-u-mt-1`, `bo-u-mt-2`, `bo-u-mt-3`, `bo-u-mt-4`, `bo-u-mt-5`, `bo-u-mt-6`, `bo-u-mt-7`, `bo-u-mt-8` : Marge avant dans l'axe block / Block-start margin.
+- `bo-u-mb-0`, `bo-u-mb-1`, `bo-u-mb-2`, `bo-u-mb-3`, `bo-u-mb-4`, `bo-u-mb-5`, `bo-u-mb-6`, `bo-u-mb-7`, `bo-u-mb-8` : Marge après dans l'axe block / Block-end margin.
+
+Les utilitaires par axe (`bo-u-px-*` et `bo-u-py-*`) prennent le dessus sur le padding général ; utiliser une seule classe par propriété. / Axis utilities override general padding; use one class per property.
+
+- `bo-u-between` : distribution sur l'axe principal / Main-axis space between.
+- `bo-u-start`, `bo-u-center` : alignement sur l'axe secondaire / Cross-axis start or center.
+- `bo-u-full`, `bo-u-min-w-0` : largeur totale, rétrécissement autorisé / Full width, allow shrinking.
+- `bo-u-muted`, `bo-u-small` : texte secondaire, petite taille / Secondary text, small type size.
+- `bo-u-round-control`, `bo-u-round-surface`, `bo-u-round-full` : rayons communs / Shared corner radii.
+
+Exemple de composition (les titres et actions viennent des dictionnaires natifs) / Layout example (titles and actions come from native dictionaries):
+
+```svelte
+<section class="bo-panel bo-stack bo-u-gap-4">
+	<header class="bo-cluster bo-u-between">
+		<h2>{t.title}</h2>
+		<Button onclick={create}>{t.create}</Button>
+	</header>
+	<div class="bo-grid">
+		<!-- Contenu du module / Module content -->
+	</div>
+</section>
+```
+
+### Variables CSS publiques / Public CSS variables
+
+Les valeurs ci-dessous sont définies par le BO dans `src/app.css`. Les couleurs s'adaptent aux thèmes clair, sombre et système ; les variables d'espacement et de dimension restent communes. Les modules consomment les jetons, ils ne changent pas le thème global. / Values are defined by the host in `src/app.css`. Colours follow light, dark and system themes; spacing and geometry are shared. Modules consume tokens rather than change the global theme.
+
+- Espacement / Spacing: `--bo-space-unit`, `--bo-space-0`, `--bo-space-0-5`, `--bo-space-1`, `--bo-space-1-25`, `--bo-space-1-5`, `--bo-space-1-75`, `--bo-space-2`, `--bo-space-2-25`, `--bo-space-2-5`, `--bo-space-3`, `--bo-space-3-5`, `--bo-space-4`, `--bo-space-5`, `--bo-space-6`, `--bo-space-7`, `--bo-space-8`, `--bo-space-9`, `--bo-space-10`, `--bo-space-11`, `--bo-space-12`, `--bo-space-14`, `--bo-space-16`, `--bo-space-18`, `--bo-space-24`.
+- Géométrie, tailles et focus / Geometry, sizes and focus: `--bo-radius-control`, `--bo-radius-surface`, `--bo-radius-popover-item`, `--bo-radius-full`, `--bo-control-height`, `--bo-action-height`, `--bo-table-action-height`, `--bo-sort-height`, `--bo-touch-target`, `--bo-focus-width`, `--bo-focus-offset`, `--bo-sidebar-width`, `--bo-topbar-height`, `--bo-content-max-width`, `--bo-grid-min`.
+- Typographie / Typography: `--bo-font-size-xs`, `--bo-font-size-sm`, `--bo-font-size-base`, `--bo-font-size-lg`, `--bo-font-size-xl`, `--bo-font-size-2xl`, `--bo-line-height`, `--bo-font-size-title`, `--bo-font-size-label`, `--bo-font-size-filter-label`, `--bo-font-size-nav`, `--bo-font-size-nav-caption`, `--bo-font-size-compact`, `--bo-font-size-account`, `--bo-font-size-group`, `--bo-font-weight-medium`, `--bo-font-weight-action`, `--bo-font-weight-bold`, `--bo-font-weight-strong`, `--bo-line-height-tight`, `--bo-font-family`.
+- Couleurs, états et ombre / Colours, states and shadow: `--bo-sidebar-brand`, `--bo-bg`, `--bo-surface`, `--bo-surface-muted`, `--bo-input`, `--bo-text`, `--bo-muted`, `--bo-border`, `--bo-primary`, `--bo-primary-contrast`, `--bo-focus`, `--bo-sidebar`, `--bo-sidebar-text`, `--bo-sidebar-hover`, `--bo-sidebar-current`, `--bo-sidebar-current-text`, `--bo-danger`, `--bo-danger-contrast`, `--bo-success-bg`, `--bo-success-text`, `--bo-error-bg`, `--bo-error-text`, `--bo-info-bg`, `--bo-info-text`, `--bo-shadow`, `--bo-action-success`, `--bo-action-warning`, `--bo-action-active`, `--bo-action-inactive`, `--bo-action-contrast`, `--bo-action-disabled-bg`, `--bo-action-disabled-fg`, `--bo-action-disabled-border`.
+
+Le pas `--bo-space-unit` vaut 4 px par défaut ; `--bo-space-3` vaut trois pas (12 px), `--bo-space-0-5` un demi-pas (2 px). Les valeurs intermédiaires préservent les espacements historiques ; privilégier les niveaux entiers dans les nouveaux écrans. Les rayons natifs restent 4 px (contrôles) et 6 px (surfaces), les hauteurs de contrôle 44 px. Les points de rupture existants (600 et 900 px) restent des media queries CSS : une variable CSS ne peut pas paramétrer directement une media query classique.
+
+The default `--bo-space-unit` is 4 px; `--bo-space-3` is three steps (12 px), `--bo-space-0-5` half a step (2 px). Intermediate values preserve legacy spacing; prefer whole steps in new screens. Native radii remain 4 px (controls) and 6 px (surfaces), with 44 px control height. Existing breakpoints (600 and 900 px) remain CSS media queries: a CSS custom property cannot directly parameterize a conventional media query.
+
+Exemple de règle spécifique au module / Example module-specific rule:
+
+```css
+.editorial-preview {
+	padding: var(--bo-space-4);
+	border: 1px solid var(--bo-border);
+	border-radius: var(--bo-radius-surface);
+	background: var(--bo-surface-muted);
+	color: var(--bo-text);
+}
+```
+
+Les variables internes `--bo-button-bg`, `--bo-button-fg`, `--bo-button-border` ne sont pas un contrat public : utiliser les variantes de Button. Ce lot ne migre pas encore les écrans de modules historiques. CI, contrôles navigateur clair/sombre et crash-tests visuels restent indispensables.
+
+Internal variables `--bo-button-bg`, `--bo-button-fg`, `--bo-button-border` are not a public contract: use Button variants. This increment does not yet migrate legacy module screens. CI, light/dark browser checks and visual crash tests remain necessary.
+<!-- bo-design-system:end -->
+
 ## 2. Couleurs sémantiques : pourquoi, et comment les appeler
 
 **Utiliser `variant` sur `Button` et dans `DataAction`.**
