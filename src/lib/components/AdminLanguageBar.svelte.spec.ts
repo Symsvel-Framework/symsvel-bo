@@ -9,6 +9,7 @@ import {
 	uiLanguage
 } from '../api/locales';
 import AdminLanguageBar from './AdminLanguageBar.svelte';
+import '../../app.css';
 
 const languages = [
 	{ iso_code: 'fr', name: 'Français' },
@@ -29,6 +30,10 @@ describe('AdminLanguageBar', () => {
 		);
 		const onChange = vi.fn(setTranslationLanguage);
 		render(AdminLanguageBar, { value: 'en', languages, onChange });
+		const bar = document.querySelector<HTMLElement>('.language-bar')!;
+		expect(getComputedStyle(bar).paddingBlockStart).toBe('14px');
+		bar.style.setProperty('--bo-space-3-5', '20px');
+		expect(getComputedStyle(bar).paddingBlockStart).toBe('20px');
 		await expect.element(page.getByText("Langue d'interface", { exact: true })).toBeVisible();
 		await expect.element(page.getByText('Éditer en', { exact: true })).toBeVisible();
 		await page.getByRole('button', { name: 'Langue de traduction' }).click();

@@ -52,8 +52,8 @@
 
 <style>
 	dialog {
-		width: min(600px, calc(100vw - 32px));
-		max-height: min(90vh, 900px);
+		width: min(var(--bo-modal-width), calc(100vw - var(--bo-space-8)));
+		max-height: min(90vh, var(--bo-modal-max-height));
 		margin: auto;
 		padding: 0;
 		border: 1px solid var(--bo-border);
@@ -63,7 +63,7 @@
 		color: var(--bo-text);
 	}
 	dialog.drawer {
-		width: min(540px, 100vw);
+		width: min(var(--bo-drawer-width), 100vw);
 		height: 100dvh;
 		max-height: 100dvh;
 		max-width: 100vw;
@@ -84,7 +84,7 @@
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		dialog.drawer[open] {
-			animation: drawer-enter 160ms ease-out;
+			animation: drawer-enter var(--bo-drawer-transition) ease-out;
 		}
 		@keyframes drawer-enter {
 			from {
@@ -96,18 +96,18 @@
 		}
 	}
 	dialog::backdrop {
-		background: rgba(0, 0, 0, 0.62);
+		background: var(--bo-modal-backdrop);
 	}
 	.bo-modal-heading {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 16px;
-		padding: 18px 24px;
+		gap: var(--bo-space-4);
+		padding: var(--bo-space-4-5) var(--bo-space-6);
 		border-bottom: 1px solid var(--bo-border);
 	}
 	h2 {
-		font-size: 1.4rem;
+		font-size: var(--bo-font-size-modal-title);
 		letter-spacing: -0.035em;
 		margin: 0;
 		overflow-wrap: anywhere;
@@ -116,21 +116,21 @@
 		background: transparent;
 		border: 0;
 		border-radius: var(--bo-radius-control);
-		font-size: 1.7rem;
+		font-size: var(--bo-font-size-modal-close);
 		cursor: pointer;
 		color: var(--bo-text);
-		min-width: 44px;
-		min-height: 44px;
+		min-width: var(--bo-touch-target);
+		min-height: var(--bo-touch-target);
 		flex-shrink: 0;
 	}
 	.bo-modal-close:hover {
 		background: var(--bo-surface-muted);
 	}
 	.bo-modal-close:focus-visible {
-		outline: 2px solid var(--bo-focus);
+		outline: var(--bo-focus-width) solid var(--bo-focus);
 	}
 	.bo-modal-body {
-		padding: 24px;
+		padding: var(--bo-space-6);
 		overflow-y: auto;
 	}
 </style>

@@ -208,13 +208,13 @@
 <style>
 	.editable {
 		box-sizing: border-box;
-		height: 320px;
-		min-height: 320px;
+		height: var(--bo-editor-height);
+		min-height: var(--bo-editor-height);
 		min-width: 0;
 		overflow: auto;
 		resize: vertical;
-		line-height: 1.5;
-		padding: 14px;
+		line-height: var(--bo-line-height-editor);
+		padding: var(--bo-space-3-5);
 		border: 1px solid var(--bo-border);
 		border-radius: var(--bo-radius-control);
 		background: var(--bo-input);
@@ -223,8 +223,8 @@
 		white-space: pre-wrap;
 	}
 	.editable:focus-visible {
-		outline: 2px solid var(--bo-focus);
-		outline-offset: 2px;
+		outline: var(--bo-focus-width) solid var(--bo-focus);
+		outline-offset: var(--bo-focus-offset);
 	}
 	.editable :global(a[data-editorial-href]) {
 		color: var(--bo-primary);

@@ -26,3 +26,62 @@ describe('BO Design System cross-version CSS contract', () => {
 		expect(css).not.toMatch(/:root \.auth-shell \.panel\s*\{/);
 	});
 });
+
+const devGuide = readFileSync(
+	new URL('../../../docs/dev/bo-components.md', import.meta.url),
+	'utf8'
+);
+const publishedGuide = readFileSync(
+	new URL('../../../docs/guides/06-reference/05-design-system-bo.md', import.meta.url),
+	'utf8'
+);
+const section = (guide: string) =>
+	guide.match(/<!-- bo-design-system:start -->[\s\S]*?<!-- bo-design-system:end -->/)?.[0];
+
+describe('Public BO CSS foundation', () => {
+	it('documents every public token and utility in both developer references', () => {
+		const reference = section(devGuide);
+		expect(reference).toBeDefined();
+		expect(section(publishedGuide)).toBe(reference);
+		const tokens = new Set([...css.matchAll(/(--bo-[a-z0-9-]+):/g)].map((match) => match[1]));
+		for (const token of tokens) {
+			if (!token.startsWith('--bo-button-')) expect(reference).toContain(`\`${token}\``);
+		}
+		const utilities = new Set(
+			[...css.matchAll(/\.(bo-u-[a-z0-9-]+)\s*\{/g)].map((match) => match[1])
+		);
+		for (const utility of utilities) expect(reference).toContain(`\`${utility}\``);
+		for (const rule of ['bo-stack', 'bo-cluster', 'bo-grid', 'bo-panel', 'bo-panel-muted']) {
+			expect(css).toContain(`.${rule}`);
+			expect(reference).toContain(`\`${rule}\``);
+		}
+	});
+
+	it('provides defined tokens for every host variable reference', () => {
+		const tokens = new Set([...css.matchAll(/(--bo-[a-z0-9-]+):/g)].map((match) => match[1]));
+		for (const [, token] of css.matchAll(/var\((--bo-[a-z0-9-]+)/g)) {
+			expect(tokens.has(token), token).toBe(true);
+		}
+	});
+});
+
+describe('Native primitive style tokens', () => {
+	it('uses defined host tokens rather than component-local color fallbacks', () => {
+		const tokens = new Set([...css.matchAll(/(--bo-[a-z0-9-]+):/g)].map((match) => match[1]));
+		for (const primitive of [
+			'AdminLanguageBar',
+			'Dropdown',
+			'Modal',
+			'RichTextEditor',
+			'RichTextSurface'
+		]) {
+			const source = readFileSync(new URL(`./${primitive}.svelte`, import.meta.url), 'utf8');
+			const style = source.match(/<style>([\s\S]*?)<\/style>/)?.[1];
+			expect(style, primitive).toBeDefined();
+			expect(style).not.toMatch(/#[\da-f]{3,8}\b|rgba?\(/i);
+			for (const [, token] of (style ?? '').matchAll(/var\((--bo-[a-z0-9-]+)/g)) {
+				expect(tokens.has(token), `${primitive}: ${token}`).toBe(true);
+			}
+		}
+	});
+});
