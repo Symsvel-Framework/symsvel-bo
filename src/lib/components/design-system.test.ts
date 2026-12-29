@@ -13,17 +13,17 @@ describe('BO Design System cross-version CSS contract', () => {
 	});
 	it('overrides old scoped white module panels inside authenticated BO', () => {
 		expect(css).toMatch(
-			/:root \.bo-content \.panel\s*\{[\s\S]*?background-color:\s*var\(--bo-surface\);/
+			/:root \.bo-content \.panel:not\(\.bo-panel\)\s*\{[\s\S]*?background-color:\s*var\(--bo-surface\);/
 		);
 		expect(css).toMatch(
-			/:root \.bo-content \.panel \.module-group summary\s*\{[\s\S]*?background:\s*var\(--bo-surface-muted\);/
+			/:root \.bo-content \.panel:not\(\.bo-panel\) \.module-group summary\s*\{[\s\S]*?background:\s*var\(--bo-surface-muted\);/
 		);
 		expect(css).toMatch(
-			/:root \.bo-content \.panel :is\(input:not\(\[type='checkbox'\]\)[\s\S]*?background:\s*var\(--bo-input\);/
+			/:root\s+\.bo-content\s+\.panel:not\(\.bo-panel\)\s+:is\(\s*input:not\(\[type='checkbox'\]\)[^{}]*\):not\(\.bo-control\)\s*\{[^}]*background:\s*var\(--bo-input\);[^}]*border-color:\s*var\(--bo-input-border\);/
 		);
 	});
 	it('never applies the old module panel bridge to public authentication screens', () => {
-		expect(css).not.toMatch(/:root \.auth-shell \.panel\s*\{/);
+		expect(css).not.toMatch(/:root \.auth-shell \.panel/);
 	});
 });
 
@@ -51,7 +51,18 @@ describe('Public BO CSS foundation', () => {
 			[...css.matchAll(/\.(bo-u-[a-z0-9-]+)\s*\{/g)].map((match) => match[1])
 		);
 		for (const utility of utilities) expect(reference).toContain(`\`${utility}\``);
-		for (const rule of ['bo-stack', 'bo-cluster', 'bo-grid', 'bo-panel', 'bo-panel-muted']) {
+		for (const rule of [
+			'bo-stack',
+			'bo-cluster',
+			'bo-grid',
+			'bo-panel',
+			'bo-panel-muted',
+			'bo-form',
+			'bo-label',
+			'bo-field-hint',
+			'bo-fieldset',
+			'bo-control'
+		]) {
 			expect(css).toContain(`.${rule}`);
 			expect(reference).toContain(`\`${rule}\``);
 		}

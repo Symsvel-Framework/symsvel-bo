@@ -70,6 +70,15 @@ EN: the BO provides a native, composable CSS foundation, with no Bootstrap or UI
 - `bo-grid` : grille responsive sans nombre fixe de colonnes ; largeur cible via `--bo-grid-min` (16 rem) / Responsive grid without a fixed column count; target width via `--bo-grid-min` (16 rem).
 - `bo-panel` : surface, bordure, rayon et padding communs / Shared surface, border, radius and padding.
 - `bo-panel-muted` : modificateur de `bo-panel` pour une surface secondaire / Modifier of `bo-panel` for a secondary surface.
+- `bo-form` : grille de formulaire sans marge imposée / Form grid without imposed margin.
+- `bo-label` : libellé de champ sans transformation de casse / Field label without case transformation.
+- `bo-control` : champs natifs de saisie, listes select et textarea ; exclut les cases à cocher, radios, fichiers et autres contrôles spécialisés / Native text-entry fields, selects and textareas; excludes checkboxes, radios, files and other specialized controls.
+- `bo-fieldset` : bordure et espacement de groupe de champs natif / Native fieldset border and spacing.
+- `bo-field-hint` : texte d'aide secondaire / Secondary help text.
+
+FR : conserver les composants interactifs existants et les associations label/contrôle (ou aria-describedby pour les aides). Les classes ne fournissent ni validation ni traduction. La passerelle historique `.panel` reste active dans le BO authentifié, mais exclut les surfaces `bo-panel` et les contrôles `bo-control` explicitement adoptés.
+
+EN: retain interactive components and label/control associations (or aria-describedby for help text). Classes do not provide validation or translation. The legacy `.panel` bridge remains active inside authenticated BO but excludes explicitly adopted `bo-panel` surfaces and `bo-control` controls.
 
 Les utilitaires d'espacement acceptent les niveaux 0 à 8 (0 à 32 px avec le pas par défaut de 4 px). / Spacing utilities accept levels 0 through 8 (0 to 32 px with the default 4 px step).
 
@@ -109,7 +118,7 @@ Les valeurs ci-dessous sont définies par le BO dans `src/app.css`. Les couleurs
 - Espacement / Spacing: `--bo-space-unit`, `--bo-space-0`, `--bo-space-0-5`, `--bo-space-0-75`, `--bo-space-1`, `--bo-space-1-25`, `--bo-space-1-5`, `--bo-space-1-75`, `--bo-space-2`, `--bo-space-2-25`, `--bo-space-2-5`, `--bo-space-3`, `--bo-space-3-5`, `--bo-space-4`, `--bo-space-4-5`, `--bo-space-5`, `--bo-space-6`, `--bo-space-7`, `--bo-space-8`, `--bo-space-9`, `--bo-space-10`, `--bo-space-11`, `--bo-space-12`, `--bo-space-14`, `--bo-space-16`, `--bo-space-18`, `--bo-space-24`.
 - Géométrie, tailles et focus / Geometry, sizes and focus: `--bo-radius-control`, `--bo-radius-surface`, `--bo-radius-popover-item`, `--bo-radius-full`, `--bo-control-height`, `--bo-action-height`, `--bo-table-action-height`, `--bo-sort-height`, `--bo-touch-target`, `--bo-focus-width`, `--bo-focus-offset`, `--bo-sidebar-width`, `--bo-topbar-height`, `--bo-content-max-width`, `--bo-grid-min`.
 - Typographie / Typography: `--bo-font-size-xs`, `--bo-font-size-sm`, `--bo-font-size-base`, `--bo-font-size-lg`, `--bo-font-size-xl`, `--bo-font-size-2xl`, `--bo-line-height`, `--bo-font-size-title`, `--bo-font-size-label`, `--bo-font-size-filter-label`, `--bo-font-size-nav`, `--bo-font-size-nav-caption`, `--bo-font-size-compact`, `--bo-font-size-account`, `--bo-font-size-group`, `--bo-font-weight-medium`, `--bo-font-weight-action`, `--bo-font-weight-bold`, `--bo-font-weight-strong`, `--bo-line-height-tight`, `--bo-font-family`.
-- Couleurs, états et ombre / Colours, states and shadow: `--bo-sidebar-brand`, `--bo-bg`, `--bo-surface`, `--bo-surface-muted`, `--bo-input`, `--bo-text`, `--bo-muted`, `--bo-border`, `--bo-primary`, `--bo-primary-contrast`, `--bo-focus`, `--bo-sidebar`, `--bo-sidebar-text`, `--bo-sidebar-hover`, `--bo-sidebar-current`, `--bo-sidebar-current-text`, `--bo-danger`, `--bo-danger-contrast`, `--bo-success-bg`, `--bo-success-text`, `--bo-error-bg`, `--bo-error-text`, `--bo-info-bg`, `--bo-info-text`, `--bo-shadow`, `--bo-action-success`, `--bo-action-warning`, `--bo-action-active`, `--bo-action-inactive`, `--bo-action-contrast`, `--bo-action-disabled-bg`, `--bo-action-disabled-fg`, `--bo-action-disabled-border`.
+- Couleurs, états et ombre / Colours, states and shadow: `--bo-sidebar-brand`, `--bo-bg`, `--bo-surface`, `--bo-surface-muted`, `--bo-input`, `--bo-input-border`, `--bo-text`, `--bo-muted`, `--bo-border`, `--bo-primary`, `--bo-primary-contrast`, `--bo-focus`, `--bo-sidebar`, `--bo-sidebar-text`, `--bo-sidebar-hover`, `--bo-sidebar-current`, `--bo-sidebar-current-text`, `--bo-danger`, `--bo-danger-contrast`, `--bo-success-bg`, `--bo-success-text`, `--bo-error-bg`, `--bo-error-text`, `--bo-info-bg`, `--bo-info-text`, `--bo-shadow`, `--bo-action-success`, `--bo-action-warning`, `--bo-action-active`, `--bo-action-inactive`, `--bo-action-contrast`, `--bo-action-disabled-bg`, `--bo-action-disabled-fg`, `--bo-action-disabled-border`.
 
 Le pas `--bo-space-unit` vaut 4 px par défaut ; `--bo-space-3` vaut trois pas (12 px), `--bo-space-0-5` un demi-pas (2 px). Les valeurs intermédiaires préservent les espacements historiques ; privilégier les niveaux entiers dans les nouveaux écrans. Les rayons natifs restent 4 px (contrôles) et 6 px (surfaces), les hauteurs de contrôle 44 px. Les points de rupture existants (600 et 900 px) restent des media queries CSS : une variable CSS ne peut pas paramétrer directement une media query classique.
 
@@ -127,9 +136,9 @@ Exemple de règle spécifique au module / Example module-specific rule:
 }
 ```
 
-Les variables internes `--bo-button-bg`, `--bo-button-fg`, `--bo-button-border` ne sont pas un contrat public : utiliser les variantes de Button. Ce lot ne migre pas encore les écrans de modules historiques. CI, contrôles navigateur clair/sombre et crash-tests visuels restent indispensables.
+La bordure des champs de saisie utilise `--bo-input-border` (contraste renforcé), et non `--bo-border` réservé aux séparations de surfaces. Les variables internes `--bo-button-bg`, `--bo-button-fg`, `--bo-button-border` ne sont pas un contrat public : utiliser les variantes de Button. Les anciens écrans restent compatibles pendant la migration progressive. CI, contrôles navigateur clair/sombre et crash-tests visuels restent indispensables.
 
-Internal variables `--bo-button-bg`, `--bo-button-fg`, `--bo-button-border` are not a public contract: use Button variants. This increment does not yet migrate legacy module screens. CI, light/dark browser checks and visual crash tests remain necessary.
+Input borders use `--bo-input-border` (enhanced contrast), not `--bo-border` intended for surface separation. Internal variables `--bo-button-bg`, `--bo-button-fg`, `--bo-button-border` are not a public contract: use Button variants. Legacy screens remain compatible during progressive migration. CI, light/dark browser checks and visual crash tests remain necessary.
 
 Les composants natifs consomment également les variables spécialisées suivantes, pour conserver leurs dimensions et leur comportement tout en permettant une adaptation cohérente au niveau du BO. / Native components also consume the following specialized variables to preserve their dimensions and behavior while allowing consistent host-level adaptation.
 
